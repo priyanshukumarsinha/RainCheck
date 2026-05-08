@@ -1,21 +1,29 @@
 import express from "express";
 import cors from "cors";
-// import type { ApiResponse, SimulationInput, SimulationResult } from "@raincheck/types";
+import dotenv from "dotenv";
+import reportRoute from "./routes/report.js"; // 👈 .js required in ESM!
+dotenv.config();
 const app = express();
+// ✅ Middleware
 app.use(cors());
-app.use(express.json());
-// app.get("/api/health", (_req, res) => {
-//   const response: ApiResponse<string> = { success: true, data: "Backend is running 🚀" };
-//   res.json(response);
-// });
-// app.post("/api/simulate", (req, res) => {
-//   const body = req.body as SimulationInput;
-//   const result: SimulationResult = {
-//     feasibilityScore: 90,
-//     message: `Feasibility calculated for ${body.city} with ${body.members} members`
-//   };
-//   const response: ApiResponse<SimulationResult> = { success: true, data: result };
-//   res.json(response);
-// });
-const PORT = 4000;
-app.listen(PORT, () => console.log(`✅ Backend running on http://localhost:${PORT}`));
+app.use(express.json({ limit: "50mb" })); // Allow larger payloads for report data
+app.use(express.urlencoded({ limit: "50mb", extended: true }));
+app.get("/", (req, res) => {
+    res.json({
+        status: "✅ RainCheck Backend is running",
+        endpoints: {
+            reportGeneration: "POST /api/report",
+            testReport: "GET /api/report/test"
+        }
+    });
+});
+app.use("/api/report", reportRoute);
+// ✅ Error handling
+app.use((err, req, res, next) => {
+    console.error("❌ Server error:", err);
+    res.status(err.status || 500).json({ error: err.message || "Internal server error" });
+});
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, () => {
+    console.log(`✅ Server running at http://localhost:${PORT}`);
+});

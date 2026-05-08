@@ -1,0 +1,7 @@
+
+> @raincheck/backend@0.1.0 dev /workspaces/RainCheck/apps/backend
+> tsc && cp -r src/templates dist/ && node dist/index.js
+
+✅ Server running at http://localhost:4000
+Killed
+[41m[30m ELIFECYCLE [39m[49m [31mCommand failed with exit code 137.[39m

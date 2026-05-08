@@ -1,26 +1,100 @@
 
-> frontend@0.1.0 build C:\Users\sneha\Documents\sneha_code\RainCheck\apps\frontend
+> frontend@0.1.0 build /workspaces/RainCheck/apps/frontend
 > next build
 
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
    ▲ Next.js 16.0.1 (Turbopack)
 
    Creating an optimized production build ...
- ✓ Compiled successfully in 8.2s
-   Running TypeScript ...
-   Collecting page data ...
-   Generating static pages (0/6) ...
-   Generating static pages (1/6) 
-   Generating static pages (2/6) 
-   Generating static pages (4/6) 
- ✓ Generating static pages (6/6) in 1296.5ms
-   Finalizing page optimization ...
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
 
-Route (app)
-┌ ○ /
-├ ○ /_not-found
-├ ○ /analysis
-└ ○ /planning
+> Build error occurred
+Error: Turbopack build failed with 3 errors:
+./apps/frontend/src/app/analysis/context/FeasibilityContext.tsx:14:1
+Module not found: Can't resolve '../services/GovernmentDataService'
+[0m [90m 12 |[39m   [33mAnalysisState[39m[33m,[39m
+ [90m 13 |[39m } [36mfrom[39m [32m"src/lib/analysisStateManager"[39m[33m;[39m
+[31m[1m>[22m[39m[90m 14 |[39m [36mimport[39m { [33mGovernmentDataService[39m } [36mfrom[39m [32m"../services/GovernmentDataService"[39m[33m;[39m
+ [90m    |[39m [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+ [90m 15 |[39m [36mimport[39m robustMock [36mfrom[39m [32m"../mock/rwh_report.json"[39m[33m;[39m
+ [90m 16 |[39m
+ [90m 17 |[39m [90m/* ---------------------------------------------[39m[0m
 
 
-○  (Static)  prerendered as static content
 
+Import traces:
+  Client Component Browser:
+    ./apps/frontend/src/app/analysis/context/FeasibilityContext.tsx [Client Component Browser]
+    ./apps/frontend/src/app/analysis/components/AnalysisLayout.tsx [Client Component Browser]
+    ./apps/frontend/src/app/analysis/page.tsx [Client Component Browser]
+    ./apps/frontend/src/app/analysis/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./apps/frontend/src/app/analysis/context/FeasibilityContext.tsx [Client Component SSR]
+    ./apps/frontend/src/app/analysis/components/AnalysisLayout.tsx [Client Component SSR]
+    ./apps/frontend/src/app/analysis/page.tsx [Client Component SSR]
+    ./apps/frontend/src/app/analysis/page.tsx [Server Component]
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+./apps/frontend/src/app/analysis/components/ResultsSection.tsx:19:1
+Export ProfessionalReportGenerator doesn't exist in target module
+[0m [90m 17 |[39m [36mimport[39m { useState } [36mfrom[39m [32m"react"[39m[33m;[39m
+ [90m 18 |[39m [36mimport[39m [33mSummaryReport[39m [36mfrom[39m [32m"../ui/SummaryReport"[39m[33m;[39m
+[31m[1m>[22m[39m[90m 19 |[39m [36mimport[39m { [33mProfessionalReportGenerator[39m } [36mfrom[39m [32m"../services/ProfessionalReportGenerator"[39m[33m;[39m
+ [90m    |[39m [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+ [90m 20 |[39m [36mimport[39m { useFeasibility } [36mfrom[39m [32m"../context/FeasibilityContext"[39m[33m;[39m
+ [90m 21 |[39m
+ [90m 22 |[39m [36mexport[39m [36mdefault[39m [36mfunction[39m [33mResultsSection[39m() {[0m
+
+The export ProfessionalReportGenerator was not found in module [project]/apps/frontend/src/app/analysis/services/ProfessionalReportGenerator.ts [app-client] (ecmascript).
+Did you mean to import generateProfessionalPDF?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+Import traces:
+  Client Component Browser:
+    ./apps/frontend/src/app/analysis/components/ResultsSection.tsx [Client Component Browser]
+    ./apps/frontend/src/app/analysis/components/AnalysisLayout.tsx [Client Component Browser]
+    ./apps/frontend/src/app/analysis/page.tsx [Client Component Browser]
+    ./apps/frontend/src/app/analysis/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./apps/frontend/src/app/analysis/components/ResultsSection.tsx [Client Component SSR]
+    ./apps/frontend/src/app/analysis/components/AnalysisLayout.tsx [Client Component SSR]
+    ./apps/frontend/src/app/analysis/page.tsx [Client Component SSR]
+    ./apps/frontend/src/app/analysis/page.tsx [Server Component]
+
+
+./apps/frontend/src/app/analysis/components/ResultsSection.tsx:19:1
+Export ProfessionalReportGenerator doesn't exist in target module
+[0m [90m 17 |[39m [36mimport[39m { useState } [36mfrom[39m [32m"react"[39m[33m;[39m
+ [90m 18 |[39m [36mimport[39m [33mSummaryReport[39m [36mfrom[39m [32m"../ui/SummaryReport"[39m[33m;[39m
+[31m[1m>[22m[39m[90m 19 |[39m [36mimport[39m { [33mProfessionalReportGenerator[39m } [36mfrom[39m [32m"../services/ProfessionalReportGenerator"[39m[33m;[39m
+ [90m    |[39m [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+ [90m 20 |[39m [36mimport[39m { useFeasibility } [36mfrom[39m [32m"../context/FeasibilityContext"[39m[33m;[39m
+ [90m 21 |[39m
+ [90m 22 |[39m [36mexport[39m [36mdefault[39m [36mfunction[39m [33mResultsSection[39m() {[0m
+
+The export ProfessionalReportGenerator was not found in module [project]/apps/frontend/src/app/analysis/services/ProfessionalReportGenerator.ts [app-ssr] (ecmascript).
+Did you mean to import generateProfessionalPDF?
+All exports of the module are statically known (It doesn't have dynamic exports). So it's known statically that the requested export doesn't exist.
+
+Import traces:
+  Client Component Browser:
+    ./apps/frontend/src/app/analysis/components/ResultsSection.tsx [Client Component Browser]
+    ./apps/frontend/src/app/analysis/components/AnalysisLayout.tsx [Client Component Browser]
+    ./apps/frontend/src/app/analysis/page.tsx [Client Component Browser]
+    ./apps/frontend/src/app/analysis/page.tsx [Server Component]
+
+  Client Component SSR:
+    ./apps/frontend/src/app/analysis/components/ResultsSection.tsx [Client Component SSR]
+    ./apps/frontend/src/app/analysis/components/AnalysisLayout.tsx [Client Component SSR]
+    ./apps/frontend/src/app/analysis/page.tsx [Client Component SSR]
+    ./apps/frontend/src/app/analysis/page.tsx [Server Component]
+
+
+    at <unknown> (./apps/frontend/src/app/analysis/context/FeasibilityContext.tsx:14:1)
+    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+    at <unknown> (./apps/frontend/src/app/analysis/components/ResultsSection.tsx:19:1)
+    at <unknown> (./apps/frontend/src/app/analysis/components/ResultsSection.tsx:19:1)

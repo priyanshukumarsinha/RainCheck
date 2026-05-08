@@ -1,9 +1,17 @@
 "use client";
 
-import { createContext, useContext, useState, useMemo } from "react";
+import { createContext, useContext, useState, useMemo, useEffect } from "react";
 import { generateFeasibilityReport } from "../lib/feasibility";
 import { generateRecommendationsWithGemini } from "../lib/recommendations";
 import { generateDecisionWithGemini } from "../lib/generateDecisionWithGemini";
+import {
+  getAnalysisState,
+  saveAnalysisState,
+  createAnalysisSession,
+  updateAnalysisReport,
+  AnalysisState,
+} from "src/lib/analysisStateManager";
+import { governmentDataService } from "src/services/GovernmentDataService";
 import robustMock from "../mock/rwh_report.json";
 
 /* ---------------------------------------------
@@ -64,6 +72,52 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
   const [report, setReport] = useState<FeasibilityReport | null>(null);
   const [recommendations, setRecommendations] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const [sessionId, setSessionId] = useState<string>("");
+  const [userLocation, setUserLocation] = useState<{ city: string; state: string } | null>(null);
+  const [governmentData, setGovernmentData] = useState<any>(null);
+  const [locationLoading, setLocationLoading] = useState(false);
+
+  // ✅ Initialize from localStorage on mount and detect location
+  useEffect(() => {
+    const savedState = getAnalysisState();
+    if (savedState) {
+      setInput(savedState.input);
+      setReport(savedState.report as any);
+      setRecommendations(savedState.recommendations);
+      setSessionId(savedState.id);
+    }
+
+    // 🌍 Auto-detect user location on mount (silent, non-blocking)
+    detectLocationAndFetchData();
+  }, []);
+
+  // ✅ Detect location and fetch government data
+  const detectLocationAndFetchData = async () => {
+    try {
+      setLocationLoading(true);
+      const govData = await governmentDataService.getCompleteGovernmentData();
+      setGovernmentData(govData);
+
+      if (govData?.location?.city && govData?.location?.state) {
+        setUserLocation({
+          city: govData.location.city,
+          state: govData.location.state,
+        });
+
+        // Update input with real rainfall data from government source
+        setInput((prev) => ({
+          ...prev,
+          city: govData.location.city,
+          annualRainfall_mm: govData.rainfall?.annual || prev.annualRainfall_mm,
+        }));
+      }
+    } catch (err) {
+      console.warn("⚠️ Location detection failed, using defaults:", err);
+      // Falls back to default (Noida)
+    } finally {
+      setLocationLoading(false);
+    }
+  };
 
   /* ---------------------------------------------
      ⚙️ Generate Full Feasibility Report
@@ -71,16 +125,24 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
   const generateReport = async () => {
     setLoading(true);
     try {
-      // Step 1: Generate base feasibility model (hydrology + finance)
+      // Step 1: Create or update analysis session
+      let analysisSId = sessionId;
+      if (!analysisSId) {
+        const newSession = createAnalysisSession(input);
+        analysisSId = newSession.id;
+        setSessionId(analysisSId);
+      }
+
+      // Step 2: Generate base feasibility model (hydrology + finance)
       const baseReport = generateFeasibilityReport(input);
 
-      // Step 2: AI analysis (verdict + recommendations)
+      // Step 3: AI analysis (verdict + recommendations)
       const [aiVerdict, aiRecs] = await Promise.all([
         generateDecisionWithGemini(baseReport),
         generateRecommendationsWithGemini(baseReport),
       ]);
 
-      // Step 3: Merge everything into a clean, standardized object
+      // Step 4: Merge everything into a clean, standardized object
       const mergedReport: FeasibilityReport = {
         ...robustMock,
         reportId: `RWH-${new Date().getFullYear()}-${input.city.toUpperCase()}-${Math.floor(
@@ -148,6 +210,7 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
           payback_years: baseReport.summary.payback_years,
           score: baseReport.score,
           finalVerdict: baseReport.summary.finalVerdict,
+          tankSize_L: input.tankSize_L,
         },
 
         aiGeneratedInsights: {
@@ -157,14 +220,73 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
         },
       };
 
-      // Step 4: Update context state
+      // Step 5: Update context state
       setReport(mergedReport);
       setRecommendations(mergedReport.aiGeneratedInsights.recommendations);
+
+      // Step 6: Save to localStorage
+      updateAnalysisReport(mergedReport, mergedReport.aiGeneratedInsights.recommendations);
+
+      // Step 7: Store in window for planning access
+      if (typeof window !== "undefined") {
+        (window as any).__RAINCHECK_MOCK_ANALYSIS__ = {
+          roofArea: input.roofArea_m2,
+          annualRainfall: input.annualRainfall_mm,
+          annualHarvest: baseReport.summary.annualHarvest_kL * 1000,
+          tankSize: input.tankSize_L,
+          feasibility: mergedReport.summary.finalVerdict,
+          economicAnalysis: {
+            installationCost: input.installationCost_INR,
+            paybackPeriod: mergedReport.financials.paybackYears,
+            roi: mergedReport.financials.roi_percent,
+            netSavings10yr: mergedReport.financials.netSavings10yr,
+            subsidyEligible: mergedReport.financials.subsidyEligible,
+          },
+          environmentalImpact: {
+            groundwaterRecharge: mergedReport.environmentalImpact.groundwaterRecharge_L,
+            co2SavedTons: mergedReport.environmentalImpact.co2Saved_tons_perYear,
+          },
+          climateTrend: {
+            climateResilience: "Good",
+          },
+        };
+      }
     } catch (err) {
       console.error("❌ Error generating report:", err);
     } finally {
       setLoading(false);
     }
+  };
+
+  /* Update input handler that syncs to state manager */
+  const handleSetInput = (newInput: FeasibilityInput) => {
+    setInput(newInput);
+    if (sessionId || getAnalysisState()) {
+      const state = getAnalysisState();
+      if (state) {
+        state.input = newInput;
+        saveAnalysisState(state);
+      }
+    }
+  };
+
+  /* ✅ Manually detect location - expose to UI components */
+  const handleDetectLocation = async () => {
+    await detectLocationAndFetchData();
+  };
+
+  /* ✅ Get rainfall data for city - fetch from government service */
+  const getRainfallForCity = (city: string) => {
+    if (governmentData?.rainfall?.[city]) {
+      return governmentData.rainfall[city];
+    }
+    // Fallback to input if government data unavailable
+    return input.annualRainfall_mm;
+  };
+
+  /* ✅ Get subsidy schemes for state */
+  const getSubsidiesForState = (state: string) => {
+    return governmentData?.subsidies?.[state] || [];
   };
 
   /* ---------------------------------------------
@@ -173,13 +295,21 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
   const value = useMemo(
     () => ({
       input,
-      setInput,
+      setInput: handleSetInput,
       report,
       recommendations,
       loading,
       generateReport,
+      sessionId,
+      // 🌍 Location & Government Data
+      userLocation,
+      governmentData,
+      locationLoading,
+      detectLocation: handleDetectLocation,
+      getRainfallForCity,
+      getSubsidiesForState,
     }),
-    [input, report, recommendations, loading]
+    [input, report, recommendations, loading, sessionId, userLocation, governmentData, locationLoading]
   );
 
   return (

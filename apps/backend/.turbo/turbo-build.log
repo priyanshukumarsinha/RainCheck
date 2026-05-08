@@ -1,4 +1,8 @@
 
-> @raincheck/backend@0.1.0 build C:\Users\sneha\Documents\sneha_code\RainCheck\apps\backend
-> tsc -p tsconfig.json
+> @raincheck/backend@0.1.0 prebuild /workspaces/RainCheck/apps/backend
+> rm -rf dist
+
+
+> @raincheck/backend@0.1.0 build /workspaces/RainCheck/apps/backend
+> tsc -p tsconfig.json && cp -r src/templates dist/
 

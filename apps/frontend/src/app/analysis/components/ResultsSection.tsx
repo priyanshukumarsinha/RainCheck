@@ -13,13 +13,17 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { Download, FileText, Sparkles, Lightbulb } from "lucide-react";
+import { Download, FileText, Sparkles, Lightbulb, AlertCircle } from "lucide-react";
+import { useState } from "react";
 import SummaryReport from "../ui/SummaryReport";
 import { generateReport } from "../services/PdfReportGenerator";
 import { useFeasibility } from "../context/FeasibilityContext";
 
 export default function ResultsSection() {
-  const { report } = useFeasibility();
+  const { report, userLocation, governmentData } = useFeasibility();
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
   if (!report) return null;
 
   const fadeIn = {
@@ -35,13 +39,89 @@ export default function ResultsSection() {
   };
   const recommendations = report.aiGeneratedInsights?.recommendations ?? [];
 
-  const handleDownload = () => {
-    generateReport({
-      ...report,
-      generatedAt: new Date().toLocaleString(),
-    });
-    
-    alert("✅ Feasibility report generated (check console).");
+  const handleDownload = async () => {
+    setDownloading(true);
+    setDownloadError(null);
+
+    try {
+      // 📊 Create professional report data
+      const professionalData = {
+        projectTitle: `Rainwater Harvesting Feasibility - ${report.summary?.city || "Your Location"}`,
+        location: {
+          city: report.summary?.city || userLocation?.city || "Unknown",
+          state: userLocation?.state || "Unknown",
+          coordinates: governmentData?.location?.coordinates || null,
+        },
+        reportDate: new Date().toLocaleDateString("en-IN"),
+        generatedAt: new Date().toLocaleString("en-IN"),
+
+        // 📈 Project Details
+        projectDetails: {
+          roofArea: report.userDetails?.roofArea_m2 || report.catchmentAnalysis?.effectiveCatchmentArea_m2,
+          tankSize: report.summary?.tankSize_L,
+          roofType: report.userDetails?.roofType || "Concrete",
+          occupants: report.userDetails?.occupants || report.waterDemand?.dailyConsumption_L,
+        },
+
+        // 💧 Climate Data
+        climateData: {
+          annualRainfall: report.locationData?.averageAnnualRainfall_mm || report.summary?.annualRainfall_mm,
+          monthlyRainfall: rainfallData,
+          harvestableWater: report.catchmentAnalysis?.annualHarvestableWater_kL,
+          netAnnualHarvest: report.catchmentAnalysis?.netAnnualHarvest_kL || report.summary?.annualHarvest_kL,
+        },
+
+        // 📊 Analysis Results
+        analysisResults: {
+          waterDemand: report.waterDemand?.annualDemand_L,
+          coverage: report.summary?.coverage_percent,
+          reliability: report.reliability,
+          feasibilityScore: report.summary?.score,
+          finalVerdict: report.summary?.finalVerdict || "Feasible",
+        },
+
+        // 💰 Financial Summary
+        financialSummary: {
+          installationCost: report.financials?.installationCost_INR,
+          annualSavings: report.financials?.annualSavings_INR,
+          paybackPeriod: report.financials?.paybackYears,
+          roi: report.financials?.roi_percent,
+          netSavings10yr: report.financials?.netSavings10yr,
+          subsidyEligible: report.financials?.subsidyEligible,
+          projectViability: report.summary?.finalVerdict,
+        },
+
+        // 🌱 Environmental Impact
+        environmentalImpact: {
+          groundwaterRecharge: report.environmentalImpact?.groundwaterRecharge_L,
+          co2Saved: report.environmentalImpact?.co2Saved_tons_perYear,
+          tankerTripsAvoided: report.environmentalImpact?.tankerTripsAvoided || 0,
+          waterConserved: report.catchmentAnalysis?.netAnnualHarvest_kL,
+        },
+
+        // 💡 AI Insights & Recommendations
+        aiInsights: {
+          verdict: aiVerdict.verdict,
+          message: aiVerdict.message,
+          recommendations,
+        },
+
+        // 🏛️ Government Data Integration
+        governmentDataSource: governmentData
+          ? "India Meteorological Department (IMD) & State Subsidy Database"
+          : "Default database",
+        dataQuality: governmentData ? "Real government data" : "Mock data",
+      };
+
+      // 📄 Generate Professional PDF Report
+      await generateReport(professionalData);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to download report";
+      setDownloadError(errorMessage);
+      console.error("Download error:", error);
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (
@@ -205,13 +285,52 @@ export default function ResultsSection() {
         <p className="text-gray-400 text-xs sm:text-base max-w-sm sm:max-w-lg">
           Get your detailed feasibility report with charts, AI insights, and sustainability metrics.
         </p>
-        <button
+
+        {/* Error message */}
+        {downloadError && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-red-300 text-sm w-full max-w-md"
+          >
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            {downloadError}
+          </motion.div>
+        )}
+
+        <motion.button
           onClick={handleDownload}
-          className="flex items-center gap-2 px-5 py-2 sm:px-8 sm:py-3 rounded-lg bg-amber-400 text-black font-semibold hover:bg-amber-300 transition-transform hover:scale-105"
+          disabled={downloading}
+          whileHover={{ scale: downloading ? 1 : 1.05 }}
+          whileTap={{ scale: downloading ? 1 : 0.95 }}
+          className="flex items-center gap-2 px-5 py-2 sm:px-8 sm:py-3 rounded-lg bg-amber-400 text-black font-semibold disabled:opacity-75 disabled:cursor-not-allowed hover:bg-amber-300 transition-all"
         >
-          <Download className="w-4 h-4 sm:w-5 sm:h-5" />
-          Download Report
-        </button>
+          <Download className={`w-4 h-4 sm:w-5 sm:h-5 ${downloading ? "animate-bounce" : ""}`} />
+          {downloading ? "Generating..." : "Download Report"}
+        </motion.button>
+
+        <p className="text-gray-500 text-xs">
+          Your report will open in a new tab. You can also print it as PDF.
+        </p>
+
+        {/* Continue to Planning Button */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="pt-4 border-t border-gray-700"
+        >
+          <p className="text-gray-400 text-sm mb-4">Ready for implementation? Create your personalized plan:</p>
+          <a href="/planning">
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="flex items-center justify-center gap-2 w-full px-6 py-3 rounded-lg bg-emerald-500 text-white font-semibold hover:bg-emerald-600 transition-all"
+            >
+              <span>Proceed to Planning →</span>
+            </motion.button>
+          </a>
+        </motion.div>
       </motion.div>
     </section>
   );

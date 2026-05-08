@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import Link from "next/link";
 
 export default function CallToAction() {
   const [dots, setDots] = useState<{ x: number; y: number }[]>([]);
@@ -46,9 +47,15 @@ export default function CallToAction() {
       <p className="text-gray-400 mt-4 text-sm max-w-lg text-center">
         Explore your personalized roadmap with cost, vendors, and subsidy insights.
       </p>
-      <button className="mt-6 px-5 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-black font-medium hover:from-amber-300 hover:to-emerald-300 transition-all">
-        Get Started
-      </button>
+      <Link href="/analysis">
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          className="mt-6 px-8 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-black font-medium hover:from-amber-300 hover:to-emerald-300 transition-all shadow-lg hover:shadow-xl"
+        >
+          Begin Analysis →
+        </motion.button>
+      </Link>
     </section>
   );
 }

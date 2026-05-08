@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { getAnalysisState } from "src/lib/analysisStateManager";
 
 // Components
 import UserPreferenceForm from "./UserPreferenceForm";
@@ -19,7 +20,7 @@ import ModelPlanParser from "../services/ModelPlanParser";
 /**
  * PlanningLayout
  * Orchestrates the flow between user preferences, analysis, and AI-generated planning output.
- * Includes hydration-safe patch and modern glass UI layout.
+ * Loads analysis data from state manager (localStorage) or window global fallback.
  */
 
 // 🧼 Hydration-safe cleanup patch
@@ -42,9 +43,43 @@ export default function PlanningLayout() {
   const [plan, setPlan] = useState<any | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
 
-  // 🔹 Load sample analysis
+  // 🔹 Load analysis from state manager or fallback
   useEffect(() => {
+    setMounted(true);
+    
+    // Try to load from state manager first
+    const savedState = getAnalysisState();
+    if (savedState && savedState.report && Object.keys(savedState.report).length > 0) {
+      const analysisData = {
+        roofArea: savedState.input.roofArea_m2,
+        annualRainfall: savedState.input.annualRainfall_mm,
+        annualHarvest: (savedState.report.summary?.annualHarvest_kL || 0) * 1000,
+        tankSize: savedState.input.tankSize_L,
+        feasibility: savedState.report.summary?.finalVerdict || "Unknown",
+        economicAnalysis: {
+          installationCost: savedState.input.installationCost_INR,
+          paybackPeriod: savedState.report.financials?.paybackYears || 0,
+          roi: savedState.report.financials?.roi_percent || 0,
+          netSavings10yr: savedState.report.financials?.netSavings10yr || 0,
+          subsidyEligible: savedState.report.financials?.subsidyEligible || false,
+        },
+        environmentalImpact: {
+          groundwaterRecharge: savedState.report.environmentalImpact?.groundwaterRecharge_L || 0,
+          co2SavedTons: savedState.report.environmentalImpact?.co2Saved_tons_perYear || 0,
+        },
+        climateTrend: {
+          climateResilience: "Good",
+        },
+        // Add the full report for PDF generation
+        fullReport: savedState.report,
+      };
+      setAnalysis(analysisData);
+      return;
+    }
+
+    // Fallback to window global
     const mock =
       (window as any).__RAINCHECK_MOCK_ANALYSIS__ || {
         roofArea: 120,
@@ -101,12 +136,24 @@ export default function PlanningLayout() {
       };
 
       setPlan(safePlan);
+      setError(null);
     } catch (err: any) {
       console.error("❌ Plan generation failed:", err);
       setError("Failed to generate plan. Please try again.");
     } finally {
       setTimeout(() => setLoading(false), 400);
     }
+  }
+
+  // Show hydration loading
+  if (!mounted) {
+    return (
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 font-[Geist] text-gray-100">
+        <div className="text-center py-20">
+          <p className="text-gray-400">Loading...</p>
+        </div>
+      </main>
+    );
   }
 
   return (

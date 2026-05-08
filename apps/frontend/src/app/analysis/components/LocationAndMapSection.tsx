@@ -13,70 +13,55 @@ const MapWithPolygon = dynamic(() => import("../ui/MapWithPolygon"), {
 });
 
 export default function LocationAndMapSection() {
-  const { input, setInput } = useFeasibility();
+  const { input, setInput, detectLocation, userLocation, governmentData, locationLoading } =
+    useFeasibility();
 
-  const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [localUserLocation, setLocalUserLocation] = useState<{ lat: number; lng: number } | null>(
+    null
+  );
   const [rainfallData, setRainfallData] = useState<any>(mockRainfallData);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [permissionGranted, setPermissionGranted] = useState<boolean>(false);
   const [roofArea, setRoofArea] = useState<number | null>(null);
+  const [dataSource, setDataSource] = useState<"government" | "mock">("mock");
 
-  /** 🌍 Handle location access */
-  const handleUseMyLocation = () => {
-    if (!navigator.geolocation) {
-      setError("Geolocation is not supported by your browser.");
-      return;
-    }
-
+  /** 🌍 Handle location detection with government data */
+  const handleDetectMyLocation = async () => {
     setLoading(true);
     setError(null);
 
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const coords = {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        };
-        setUserLocation(coords);
-        setPermissionGranted(true);
-        setLoading(false);
+    try {
+      // Use context's detectLocation which handles geo + government data
+      await detectLocation();
+      setPermissionGranted(true);
 
-        // Optionally use reverse geocoding (mock for now)
-        const mockCity = "Noida";
-        const mockRainfall = 850;
-
-        setRainfallData({
-          city: mockCity,
-          annualRainfall: mockRainfall,
-          source: "Mock dataset",
-          lastYear: 870,
-        });
-
-        // Update context
-        setInput((prev: any) => ({
-          ...prev,
-          city: mockCity,
-          annualRainfall_mm: mockRainfall,
-        }));
-      },
-      (err) => {
-        console.error("Location error:", err);
-        setError("Unable to retrieve your location. Showing mock data.");
-        setPermissionGranted(false);
-        setLoading(false);
-
-        // Fallback: Use mock rainfall + city
-        setInput((prev: any) => ({
-          ...prev,
-          city: mockRainfallData.city,
-          annualRainfall_mm: mockRainfallData.annualRainfall,
-        }));
+      // Update rainfall data from government service
+      if (governmentData?.location?.city) {
+        const govRainfall = governmentData.rainfall?.[governmentData.location.city];
+        if (govRainfall) {
+          setRainfallData({
+            city: governmentData.location.city,
+            state: governmentData.location.state,
+            annualRainfall: govRainfall.annual || govRainfall,
+            monthlyData: govRainfall.monthly || [],
+            source: "India Meteorological Department (IMD)",
+            dataSource: "government",
+          });
+          setDataSource("government");
+        }
       }
-    );
+    } catch (err) {
+      console.error("Location detection failed:", err);
+      setError("Failed to detect location. Showing mock data.");
+      setDataSource("mock");
+      setRainfallData(mockRainfallData);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  /** 🗺️ Handle roof area updates from the map polygon (optional) */
+  /** 🗺️ Handle roof area updates from the map polygon */
   const handlePolygonAreaChange = (area_m2: number) => {
     setRoofArea(area_m2);
     setInput((prev: any) => ({
@@ -85,33 +70,23 @@ export default function LocationAndMapSection() {
     }));
   };
 
-  /** 🔄 Auto-fetch location if permission already granted */
+  /** 🔄 Update UI when government data loads */
   useEffect(() => {
-    if (navigator.geolocation && navigator.permissions) {
-      navigator.permissions
-        .query({ name: "geolocation" as PermissionName })
-        .then((result) => {
-          if (result.state === "granted") {
-            setPermissionGranted(true);
-            navigator.geolocation.getCurrentPosition((pos) => {
-              const coords = {
-                lat: pos.coords.latitude,
-                lng: pos.coords.longitude,
-              };
-              setUserLocation(coords);
-              setInput((prev: any) => ({
-                ...prev,
-                city: "Bengaluru",
-                annualRainfall_mm: 950,
-              }));
-            });
-          }
-        })
-        .catch(() => {
-          console.warn("Permission API not available");
+    if (userLocation?.city && governmentData) {
+      const govRainfall = governmentData.rainfall?.[userLocation.city];
+      if (govRainfall) {
+        setRainfallData({
+          city: userLocation.city,
+          state: userLocation.state,
+          annualRainfall: govRainfall.annual || govRainfall,
+          monthlyData: govRainfall.monthly || [],
+          source: "India Meteorological Department (IMD)",
+          dataSource: "government",
         });
+        setDataSource("government");
+      }
     }
-  }, []);
+  }, [userLocation, governmentData]);
 
   return (
     <section id="location" className="space-y-8 px-6 text-gray-300">
@@ -121,20 +96,26 @@ export default function LocationAndMapSection() {
           1. Identify Your Location
         </h2>
         <p className="text-gray-400 max-w-2xl mx-auto text-sm">
-          Pin your house or draw a polygon around your rooftop to calculate your catchment area.
-          RainCheck automatically fetches rainfall data based on your location — or uses mock data if unavailable.
+          Detect your location to get real rainfall data from the India Meteorological Department
+          (IMD). RainCheck will automatically fetch government data based on your city.
         </p>
       </div>
 
       {/* Map + Buttons */}
       <div className="max-w-4xl mx-auto space-y-4">
-        <div className="flex justify-center gap-3">
+        <div className="flex justify-center gap-3 flex-wrap">
           <button
-            onClick={handleUseMyLocation}
-            className="px-4 py-2 rounded-md border border-amber-400 text-amber-400 text-sm hover:bg-amber-400 hover:text-black transition-colors"
-            disabled={loading}
+            onClick={handleDetectMyLocation}
+            className="px-4 py-2 rounded-md bg-amber-500 text-black text-sm font-medium hover:bg-amber-400 transition-colors disabled:opacity-50"
+            disabled={loading || locationLoading}
           >
-            {loading ? "Locating..." : "Use My Current Location"}
+            {loading || locationLoading ? (
+              <>
+                <span className="inline-block animate-spin mr-2">⏳</span> Detecting Location...
+              </>
+            ) : (
+              "🌍 Detect My Location"
+            )}
           </button>
           <button
             onClick={() => alert("Roof drawing feature coming soon!")}
@@ -145,9 +126,23 @@ export default function LocationAndMapSection() {
         </div>
 
         {error && (
-          <p className="text-center text-sm text-amber-400">
-            {error}
-          </p>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-center text-sm text-amber-300 bg-amber-900/20 p-2 rounded"
+          >
+            ⚠️ {error}
+          </motion.p>
+        )}
+
+        {dataSource === "government" && (
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-center text-sm text-green-400 bg-green-900/20 p-2 rounded"
+          >
+            ✅ Using real data from India Meteorological Department
+          </motion.p>
         )}
 
         <motion.div
@@ -171,10 +166,7 @@ export default function LocationAndMapSection() {
         transition={{ delay: 0.2, duration: 0.6 }}
         className="max-w-md mx-auto"
       >
-        <RainfallDataCard
-          rainfall={rainfallData}
-          locationGranted={permissionGranted && !!userLocation}
-        />
+        <RainfallDataCard rainfall={rainfallData} locationGranted={permissionGranted} />
       </motion.div>
 
       {/* Summary Text */}

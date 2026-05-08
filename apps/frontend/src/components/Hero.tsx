@@ -79,10 +79,10 @@ export default function Hero() {
 
         <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
           <Link
-            href="#explore"
+            href="/analysis"
             className="group inline-flex items-center gap-2 bg-amber-400 text-black px-8 py-3 rounded-full text-lg font-medium hover:bg-amber-300 transition-all duration-300"
           >
-            Explore RainCheck
+            Start Analysis
             <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
           </Link>
           <Link
