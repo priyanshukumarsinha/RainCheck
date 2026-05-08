@@ -15,3 +15,4 @@
 (node:6772) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
  GET /planning [32m200[39m in 1123ms[2m (compile: 933ms, render: 190ms)[22m
+ GET /analysis [32m200[39m in 327ms[2m (compile: 7ms, render: 320ms)[22m
