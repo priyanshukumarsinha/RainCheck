@@ -95,7 +95,8 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
   const detectLocationAndFetchData = async () => {
     try {
       setLocationLoading(true);
-      const govData = await governmentDataService.getCompleteGovernmentData();
+      const location = await governmentDataService.getUserLocation();
+      const govData = await governmentDataService.getCompleteGovernmentData(location);
       setGovernmentData(govData);
 
       if (govData?.location?.city && govData?.location?.state) {
@@ -108,7 +109,7 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
         setInput((prev) => ({
           ...prev,
           city: govData.location.city,
-          annualRainfall_mm: govData.rainfall?.annual || prev.annualRainfall_mm,
+          annualRainfall_mm: govData.rainfall?.annualRainfall_mm || prev.annualRainfall_mm,
         }));
       }
     } catch (err) {
