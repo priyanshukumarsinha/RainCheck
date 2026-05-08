@@ -24,3 +24,6 @@ dist
 .turbo
 .next
 dist
+
+.log
+apps/frontend/.turbo/turbo-build.log
