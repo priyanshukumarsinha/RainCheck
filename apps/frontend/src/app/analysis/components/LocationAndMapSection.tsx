@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ComponentProps } from "react";
 import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useFeasibility } from "../context/FeasibilityContext";
@@ -12,13 +12,10 @@ const MapWithPolygon = dynamic(() => import("../ui/MapWithPolygon"), {
 });
 
 export default function LocationAndMapSection() {
-  const { input, setInput, detectLocation, userLocation, governmentData, locationLoading } =
+  const { setInput, detectLocation, userLocation, governmentData, locationLoading } =
     useFeasibility();
 
-  const [localUserLocation, setLocalUserLocation] = useState<{ lat: number; lng: number } | null>(
-    null
-  );
-  const [rainfallData, setRainfallData] = useState<any>(null);
+  const [rainfallData, setRainfallData] = useState<ComponentProps<typeof RainfallDataCard>["rainfall"] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [roofArea, setRoofArea] = useState<number | null>(null);
@@ -39,9 +36,9 @@ export default function LocationAndMapSection() {
   /** 🗺️ Handle roof area updates from the map polygon */
   const handlePolygonAreaChange = (area_m2: number) => {
     setRoofArea(area_m2);
-    setInput((prev: any) => ({
+    setInput((prev) => ({
       ...prev,
-      roofArea_m2: area_m2,
+      roofArea_m2: Math.round(area_m2 * 10) / 10,
     }));
   };
 
@@ -56,11 +53,8 @@ export default function LocationAndMapSection() {
     }
     setRainfallData({
       city: userLocation.city,
-      state: userLocation.state,
       annualRainfall: rainfall.annualRainfall_mm,
-      monthlyData: rainfall.monthlyData,
       source: rainfall.source,
-      dataSource: "government",
     });
   }, [userLocation, governmentData]);
 

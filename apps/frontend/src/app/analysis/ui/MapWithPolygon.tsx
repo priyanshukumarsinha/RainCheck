@@ -13,40 +13,16 @@ import {
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { motion } from "framer-motion";
+import { polygonArea, type LatLng } from "../lib/area";
 
 // --- Fix default Leaflet marker paths ---
-delete (L.Icon.Default.prototype as any)._getIconUrl;
+delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl:
     "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
   shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
 });
-
-// --- Types ---
-interface LatLng {
-  lat: number;
-  lng: number;
-}
-
-// --- Accurate area calculation (Web Mercator projection) ---
-function calculatePolygonArea(polygon: LatLng[]): number {
-  if (polygon.length < 3) return 0;
-  const R = 6378137;
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-
-  const points = polygon.map((p) => ({
-    x: R * toRad(p.lng),
-    y: R * Math.log(Math.tan(Math.PI / 4 + toRad(p.lat) / 2)),
-  }));
-
-  let area = 0;
-  for (let i = 0; i < points.length; i++) {
-    const j = (i + 1) % points.length;
-    area += points[i].x * points[j].y - points[j].x * points[i].y;
-  }
-  return Math.abs(area / 2);
-}
 
 // --- Marker for user's location ---
 function LocationMarker({ location }: { location: LatLng | null }) {
@@ -55,7 +31,7 @@ function LocationMarker({ location }: { location: LatLng | null }) {
     if (location) {
       map.flyTo([location.lat, location.lng], 19, { duration: 1.2 });
     }
-  }, [location]);
+  }, [location, map]);
   return location ? (
     <Marker position={[location.lat, location.lng]}>
       <Tooltip direction="top" offset={[0, -8]} opacity={1}>
@@ -77,6 +53,12 @@ export default function MapWithPolygon({ onAreaChange }: MapWithPolygonProps) {
   const [manualArea, setManualArea] = useState("");
 
   // --- Handlers ---
+  /** Shows the area and passes it on to the analysis */
+  const changeArea = (value: number) => {
+    setArea(value);
+    if (value > 0) onAreaChange?.(value);
+  };
+
   const handleUseMyLocation = useCallback(() => {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -97,7 +79,7 @@ export default function MapWithPolygon({ onAreaChange }: MapWithPolygonProps) {
     const val = e.target.value;
     setManualArea(val);
     const parsed = parseFloat(val);
-    if (!isNaN(parsed)) setArea(parsed);
+    if (!isNaN(parsed)) changeArea(parsed);
   };
 
   // --- Map click handler for drawing polygon ---
@@ -105,21 +87,18 @@ export default function MapWithPolygon({ onAreaChange }: MapWithPolygonProps) {
     useMapEvents({
       click(e) {
         if (isDrawing) {
-          setPolygon((prev) => [...prev, { lat: e.latlng.lat, lng: e.latlng.lng }]);
+          const corners = [...polygon, { lat: e.latlng.lat, lng: e.latlng.lng }];
+          setPolygon(corners);
+          if (corners.length >= 3) {
+            const drawn = polygonArea(corners);
+            setManualArea(drawn.toFixed(1));
+            changeArea(drawn);
+          }
         }
       },
     });
     return null;
   }
-
-  // --- Auto-update area when polygon changes ---
-  useEffect(() => {
-    if (polygon.length >= 3) {
-      const calculated = calculatePolygonArea(polygon);
-      setArea(calculated);
-      setManualArea(calculated.toFixed(1));
-    }
-  }, [polygon]);
 
   // --- Derived values ---
   const formattedArea =
@@ -144,8 +123,9 @@ export default function MapWithPolygon({ onAreaChange }: MapWithPolygonProps) {
           className="h-[60vh] w-full grayscale-[0.1] brightness-95 contrast-105 z-0"
         >
           <TileLayer
-            attribution='&copy; <a href="https://carto.com/">CARTO</a>'
-            url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            maxNativeZoom={19}
             maxZoom={22}
           />
           <MapClickHandler />
