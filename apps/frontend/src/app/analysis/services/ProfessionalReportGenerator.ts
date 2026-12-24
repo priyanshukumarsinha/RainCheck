@@ -516,7 +516,7 @@ function buildProfessionalHTML(data: ProfessionalReportData): string {
                 <div class="card">
                     <div class="card-label">Data Source</div>
                     <div class="card-value" style="font-size: 13px;">IMD</div>
-                    <div class="card-unit">India Meteorological Department</div>
+                    <div class="card-unit">Open-Meteo weather archive</div>
                 </div>
             </div>
             <div class="chart-placeholder">
@@ -652,7 +652,7 @@ function buildProfessionalHTML(data: ProfessionalReportData): string {
                 <strong>RainCheck © 2026</strong> - Sustainable Rainwater Harvesting Analysis
             </div>
             <div class="footer-text">
-                Data Source: India Meteorological Department (IMD), State Government Schemes, Open Street Map
+                Data Source: Open-Meteo weather archive, State Government Schemes, Open Street Map
             </div>
             <div class="footer-text">
                 <em>This report provides preliminary analysis. Consult with water management professionals before implementation.</em>
