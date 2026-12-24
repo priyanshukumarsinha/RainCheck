@@ -6,6 +6,8 @@
  * Includes: rainfall, subsidy schemes, water resources, etc.
  */
 
+import { fetchRainfall, type RainfallData } from "./rainfall";
+
 export interface LocationData {
   latitude: number;
   longitude: number;
@@ -14,12 +16,7 @@ export interface LocationData {
   district: string;
 }
 
-export interface RainfallData {
-  annualRainfall_mm: number;
-  monthlyData: { month: string; rainfall_mm: number }[];
-  source: string;
-  lastUpdated: string;
-}
+export type { RainfallData };
 
 export interface SubsidyScheme {
   name: string;
@@ -33,7 +30,8 @@ export interface SubsidyScheme {
 
 export interface GovernmentData {
   location: LocationData;
-  rainfall: RainfallData;
+  /** null when it could not be found */
+  rainfall: RainfallData | null;
   subsidies: SubsidyScheme[];
   waterQuality?: Record<string, any>;
 }
@@ -90,197 +88,6 @@ class GovernmentDataService {
       console.error("Reverse geocoding error:", error);
       throw error;
     }
-  }
-
-  /**
-   * Fetch rainfall data from India Meteorological Department (IMD)
-   * Using historical climate data and averages
-   */
-  async getRainfallData(city: string, state: string): Promise<RainfallData> {
-    // IMD data mapping for major Indian cities
-    // Source: https://www.imdpune.gov.in/
-    const imdDatabase: Record<string, RainfallData> = {
-      "delhi": {
-        annualRainfall_mm: 714,
-        monthlyData: [
-          { month: "January", rainfall_mm: 25 },
-          { month: "February", rainfall_mm: 23 },
-          { month: "March", rainfall_mm: 23 },
-          { month: "April", rainfall_mm: 23 },
-          { month: "May", rainfall_mm: 28 },
-          { month: "June", rainfall_mm: 194 },
-          { month: "July", rainfall_mm: 247 },
-          { month: "August", rainfall_mm: 223 },
-          { month: "September", rainfall_mm: 160 },
-          { month: "October", rainfall_mm: 49 },
-          { month: "November", rainfall_mm: 10 },
-          { month: "December", rainfall_mm: 11 },
-        ],
-        source: "IMD - India Meteorological Department",
-        lastUpdated: new Date().toISOString().split("T")[0],
-      },
-      "mumbai": {
-        annualRainfall_mm: 2243,
-        monthlyData: [
-          { month: "January", rainfall_mm: 3 },
-          { month: "February", rainfall_mm: 3 },
-          { month: "March", rainfall_mm: 3 },
-          { month: "April", rainfall_mm: 10 },
-          { month: "May", rainfall_mm: 178 },
-          { month: "June", rainfall_mm: 594 },
-          { month: "July", rainfall_mm: 663 },
-          { month: "August", rainfall_mm: 638 },
-          { month: "September", rainfall_mm: 340 },
-          { month: "October", rainfall_mm: 64 },
-          { month: "November", rainfall_mm: 23 },
-          { month: "December", rainfall_mm: 10 },
-        ],
-        source: "IMD - India Meteorological Department",
-        lastUpdated: new Date().toISOString().split("T")[0],
-      },
-      "bangalore": {
-        annualRainfall_mm: 922,
-        monthlyData: [
-          { month: "January", rainfall_mm: 10 },
-          { month: "February", rainfall_mm: 13 },
-          { month: "March", rainfall_mm: 45 },
-          { month: "April", rainfall_mm: 115 },
-          { month: "May", rainfall_mm: 133 },
-          { month: "June", rainfall_mm: 160 },
-          { month: "July", rainfall_mm: 145 },
-          { month: "August", rainfall_mm: 147 },
-          { month: "September", rainfall_mm: 127 },
-          { month: "October", rainfall_mm: 120 },
-          { month: "November", rainfall_mm: 65 },
-          { month: "December", rainfall_mm: 42 },
-        ],
-        source: "IMD - India Meteorological Department",
-        lastUpdated: new Date().toISOString().split("T")[0],
-      },
-      "hyderabad": {
-        annualRainfall_mm: 813,
-        monthlyData: [
-          { month: "January", rainfall_mm: 6 },
-          { month: "February", rainfall_mm: 6 },
-          { month: "March", rainfall_mm: 12 },
-          { month: "April", rainfall_mm: 35 },
-          { month: "May", rainfall_mm: 76 },
-          { month: "June", rainfall_mm: 177 },
-          { month: "July", rainfall_mm: 160 },
-          { month: "August", rainfall_mm: 153 },
-          { month: "September", rainfall_mm: 150 },
-          { month: "October", rainfall_mm: 22 },
-          { month: "November", rainfall_mm: 10 },
-          { month: "December", rainfall_mm: 6 },
-        ],
-        source: "IMD - India Meteorological Department",
-        lastUpdated: new Date().toISOString().split("T")[0],
-      },
-      "kolkata": {
-        annualRainfall_mm: 1639,
-        monthlyData: [
-          { month: "January", rainfall_mm: 11 },
-          { month: "February", rainfall_mm: 30 },
-          { month: "March", rainfall_mm: 43 },
-          { month: "April", rainfall_mm: 102 },
-          { month: "May", rainfall_mm: 221 },
-          { month: "June", rainfall_mm: 306 },
-          { month: "July", rainfall_mm: 334 },
-          { month: "August", rainfall_mm: 309 },
-          { month: "September", rainfall_mm: 271 },
-          { month: "October", rainfall_mm: 105 },
-          { month: "November", rainfall_mm: 26 },
-          { month: "December", rainfall_mm: 11 },
-        ],
-        source: "IMD - India Meteorological Department",
-        lastUpdated: new Date().toISOString().split("T")[0],
-      },
-      "jaipur": {
-        annualRainfall_mm: 625,
-        monthlyData: [
-          { month: "January", rainfall_mm: 8 },
-          { month: "February", rainfall_mm: 10 },
-          { month: "March", rainfall_mm: 8 },
-          { month: "April", rainfall_mm: 9 },
-          { month: "May", rainfall_mm: 19 },
-          { month: "June", rainfall_mm: 127 },
-          { month: "July", rainfall_mm: 228 },
-          { month: "August", rainfall_mm: 201 },
-          { month: "September", rainfall_mm: 125 },
-          { month: "October", rainfall_mm: 25 },
-          { month: "November", rainfall_mm: 3 },
-          { month: "December", rainfall_mm: 4 },
-        ],
-        source: "IMD - India Meteorological Department",
-        lastUpdated: new Date().toISOString().split("T")[0],
-      },
-      "pune": {
-        annualRainfall_mm: 725,
-        monthlyData: [
-          { month: "January", rainfall_mm: 2 },
-          { month: "February", rainfall_mm: 2 },
-          { month: "March", rainfall_mm: 3 },
-          { month: "April", rainfall_mm: 13 },
-          { month: "May", rainfall_mm: 52 },
-          { month: "June", rainfall_mm: 159 },
-          { month: "July", rainfall_mm: 187 },
-          { month: "August", rainfall_mm: 157 },
-          { month: "September", rainfall_mm: 110 },
-          { month: "October", rainfall_mm: 40 },
-          { month: "November", rainfall_mm: 6 },
-          { month: "December", rainfall_mm: 2 },
-        ],
-        source: "IMD - India Meteorological Department",
-        lastUpdated: new Date().toISOString().split("T")[0],
-      },
-      "ahmedabad": {
-        annualRainfall_mm: 635,
-        monthlyData: [
-          { month: "January", rainfall_mm: 3 },
-          { month: "February", rainfall_mm: 3 },
-          { month: "March", rainfall_mm: 3 },
-          { month: "April", rainfall_mm: 4 },
-          { month: "May", rainfall_mm: 19 },
-          { month: "June", rainfall_mm: 180 },
-          { month: "July", rainfall_mm: 239 },
-          { month: "August", rainfall_mm: 194 },
-          { month: "September", rainfall_mm: 122 },
-          { month: "October", rainfall_mm: 18 },
-          { month: "November", rainfall_mm: 4 },
-          { month: "December", rainfall_mm: 2 },
-        ],
-        source: "IMD - India Meteorological Department",
-        lastUpdated: new Date().toISOString().split("T")[0],
-      },
-      "noida": {
-        annualRainfall_mm: 780,
-        monthlyData: [
-          { month: "January", rainfall_mm: 20 },
-          { month: "February", rainfall_mm: 18 },
-          { month: "March", rainfall_mm: 20 },
-          { month: "April", rainfall_mm: 25 },
-          { month: "May", rainfall_mm: 40 },
-          { month: "June", rainfall_mm: 180 },
-          { month: "July", rainfall_mm: 260 },
-          { month: "August", rainfall_mm: 240 },
-          { month: "September", rainfall_mm: 160 },
-          { month: "October", rainfall_mm: 50 },
-          { month: "November", rainfall_mm: 15 },
-          { month: "December", rainfall_mm: 12 },
-        ],
-        source: "IMD - India Meteorological Department",
-        lastUpdated: new Date().toISOString().split("T")[0],
-      },
-    };
-
-    const cityKey = city.toLowerCase();
-    if (imdDatabase[cityKey]) {
-      return imdDatabase[cityKey];
-    }
-
-    // Fallback to closest match or default
-    console.warn(`Rainfall data not found for ${city}, using default`);
-    return imdDatabase["delhi"]; // Default to Delhi data
   }
 
   /**
@@ -411,7 +218,7 @@ class GovernmentDataService {
   async getCompleteGovernmentData(location: LocationData): Promise<GovernmentData> {
     try {
       const [rainfall, subsidies] = await Promise.all([
-        this.getRainfallData(location.city, location.state),
+        fetchRainfall(location.latitude, location.longitude),
         this.getSubsidySchemes(location.state),
       ]);
 
