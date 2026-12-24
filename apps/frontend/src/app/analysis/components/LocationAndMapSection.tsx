@@ -126,7 +126,7 @@ export default function LocationAndMapSection() {
             animate={{ opacity: 1 }}
             className="text-center text-sm text-green-400 bg-green-900/20 p-2 rounded"
           >
-            ✅ Using real data from India Meteorological Department
+            ✅ Using real data from the Open-Meteo weather archive
           </motion.p>
         )}
 

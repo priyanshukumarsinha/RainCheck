@@ -108,7 +108,7 @@ export default function ResultsSection() {
 
         // 🏛️ Government Data Integration
         governmentDataSource: governmentData
-          ? "India Meteorological Department (IMD) & State Subsidy Database"
+          ? "Open-Meteo weather archive & State Subsidy Database"
           : "Default database",
         dataQuality: governmentData ? "Real government data" : "Mock data",
       };
