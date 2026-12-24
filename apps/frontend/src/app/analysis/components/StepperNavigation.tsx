@@ -4,21 +4,21 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { MapPin, Droplets, BarChart3, FileText } from "lucide-react"; // icons
 
-export default function StepperNavigation() {
-  const steps = [
-    { label: "Location", id: "location", icon: <MapPin size={18} /> },
-    { label: "Roof & Water", id: "consumption", icon: <Droplets size={18} /> },
-    { label: "Insights", id: "insights", icon: <BarChart3 size={18} /> },
-    { label: "Results", id: "results", icon: <FileText size={18} /> },
-  ];
+const STEPS = [
+  { label: "Location", id: "location", icon: <MapPin size={18} /> },
+  { label: "Roof & Water", id: "consumption", icon: <Droplets size={18} /> },
+  { label: "Insights", id: "insights", icon: <BarChart3 size={18} /> },
+  { label: "Results", id: "results", icon: <FileText size={18} /> },
+];
 
+export default function StepperNavigation() {
   const [active, setActive] = useState<string>("location");
 
   // --- Track visible section ---
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY + window.innerHeight / 3;
-      for (const step of steps) {
+      for (const step of STEPS) {
         const section = document.getElementById(step.id);
         if (section) {
           const { offsetTop, offsetHeight } = section;
@@ -64,7 +64,7 @@ export default function StepperNavigation() {
         transition-all duration-500
       "
     >
-      {steps.map((step) => (
+      {STEPS.map((step) => (
         <button
           key={step.id}
           onClick={() => handleClick(step.id)}

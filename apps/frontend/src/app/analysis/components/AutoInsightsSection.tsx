@@ -1,22 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, Legend, ResponsiveContainer, AreaChart, Area, RadarChart,
+  Tooltip, ResponsiveContainer, AreaChart, Area, RadarChart,
   PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar,
 } from "recharts";
 import {
   Droplets, Gauge, Wallet, Leaf, Truck, Sparkles, Lightbulb,
 } from "lucide-react";
 import { useFeasibility } from "../context/FeasibilityContext";
-import { generateDecisionWithGemini } from "../lib/generateDecisionWithGemini";
 
 export default function AutoInsightsSection() {
   const { report } = useFeasibility();
-  const [aiDecision, setAiDecision] = useState<any | null>(null);
-  const [loading, setLoading] = useState(false);
 
   if (!report) return null;
 
@@ -30,56 +26,30 @@ export default function AutoInsightsSection() {
   const savings = report.financials?.annualSavings_INR ?? 0;
   const co2 = report.environmentalImpact?.co2Saved_tons_perYear ?? 0;
   const tankerTrips = report.environmentalImpact?.tankerTripsAvoided ?? 0;
-  const recharge_kL = (report.environmentalImpact?.groundwaterRecharge_L ?? 0) / 1000;
-  const reliability = report.reliability?.reliability_percent ?? 70;
-  const roi = report.financials?.roi_percent ?? 0;
+  const reliability = report.reliability?.reliability_percent ?? 0;
 
   const rainfallTrend = report.charts?.monthlyRainfallTrend ?? [];
   const costBenefit = report.charts?.costBenefitTrend ?? [];
   const recommendations = report.aiGeneratedInsights?.recommendations ?? [];
 
-  /* -----------------------------------
-     🤖 AI / Gemini verdict
-  ----------------------------------- */
-  useEffect(() => {
-    if (report) {
-      setLoading(true);
-      generateDecisionWithGemini(report)
-        .then((res) => setAiDecision(res))
-        .catch(() =>
-          setAiDecision({
-            verdict: "Feasibility Unknown",
-            message: "Gemini could not generate insights right now.",
-          })
-        )
-        .finally(() => setLoading(false));
-    }
-  }, [report]);
+  const insights = report.aiGeneratedInsights;
+  const tankReliability = report.charts?.tankReliability ?? [];
 
   /* -----------------------------------
      📈 Derived analytics
   ----------------------------------- */
-  const tankReliability = [
-    { size: 2000, reliability: 45 },
-    { size: 4000, reliability: 65 },
-    { size: 6000, reliability: 78 },
-    { size: 8000, reliability: 86 },
-    { size: 10000, reliability: 92 },
-  ];
-
   const waterBalance = [
-    { label: "Rainfall", volume: report.climateTrend?.baseRainfall_mm ?? 0 },
-    { label: "Harvestable", volume: totalHarvest_kL },
-    { label: "Utilized", volume: (totalHarvest_kL * supplyCoverage) / 100 },
-    { label: "Recharge", volume: recharge_kL },
+    { label: "Needed", volume: report.summary?.annualDemand_kL ?? 0 },
+    { label: "Collected", volume: totalHarvest_kL },
+    { label: "Used", volume: Math.round((report.hydrology?.usedWater_L ?? 0) / 100) / 10 },
+    { label: "Overflow", volume: Math.round((report.hydrology?.overflowLoss_L ?? 0) / 100) / 10 },
   ];
 
-  const sustainability = [
-    { metric: "ROI", value: roi },
-    { metric: "CO₂", value: co2 * 10 },
-    { metric: "Reliability", value: reliability },
-    { metric: "Recharge", value: recharge_kL },
-    { metric: "Utilization", value: supplyCoverage },
+  const scoreParts = [
+    { metric: "Need covered", value: supplyCoverage },
+    { metric: "Days covered", value: reliability },
+    { metric: "Rain put to use", value: report.hydrology?.rainUsed_percent ?? 0 },
+    { metric: "Payback", value: Math.round(Math.min(100, 1000 / (report.financials?.paybackYears || Infinity))) },
   ];
 
   /* -----------------------------------
@@ -140,7 +110,7 @@ export default function AutoInsightsSection() {
           </AreaChart>
         </ChartCard>
 
-        <ChartCard title="Tank Size vs Reliability">
+        <ChartCard title="Tank Size (L) vs Days Covered (%)">
           <LineChart data={tankReliability}>
             <CartesianGrid strokeDasharray="3 3" stroke="#333" />
             <XAxis dataKey="size" stroke="#999" tick={{ fontSize: 10 }} />
@@ -161,7 +131,7 @@ export default function AutoInsightsSection() {
           </LineChart>
         </ChartCard>
 
-        <ChartCard title="Water Balance">
+        <ChartCard title="Water Balance (thousand litres a year)">
           <BarChart data={waterBalance}>
             <CartesianGrid strokeDasharray="3 3" stroke="#333" />
             <XAxis dataKey="label" stroke="#999" tick={{ fontSize: 10 }} />
@@ -171,11 +141,11 @@ export default function AutoInsightsSection() {
           </BarChart>
         </ChartCard>
 
-        <ChartCard title="Sustainability Metrics">
-          <RadarChart data={sustainability}>
+        <ChartCard title="What Makes Up the Score (%)">
+          <RadarChart data={scoreParts}>
             <PolarGrid stroke="#333" />
             <PolarAngleAxis dataKey="metric" stroke="#999" tick={{ fontSize: 10 }} />
-            <PolarRadiusAxis stroke="#999" />
+            <PolarRadiusAxis stroke="#999" domain={[0, 100]} />
             <Radar dataKey="value" stroke="#10B981" fill="#10B981" fillOpacity={0.5} />
           </RadarChart>
         </ChartCard>
@@ -190,9 +160,7 @@ export default function AutoInsightsSection() {
         viewport={{ once: true }}
         className="rounded-xl bg-[#141416]/90 border border-amber-400/10 shadow-md p-5 sm:p-8 text-center"
       >
-        {loading ? (
-          <p className="text-gray-400 text-sm">Analyzing with Gemini...</p>
-        ) : aiDecision ? (
+        {insights?.verdict && (
           <div className="space-y-3">
             <div className="flex justify-center">
               <div className="p-2 rounded-full bg-amber-400/10 ring-1 ring-amber-400/20">
@@ -200,15 +168,13 @@ export default function AutoInsightsSection() {
               </div>
             </div>
             <h3 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-amber-400 via-emerald-400 to-amber-300 bg-clip-text text-transparent">
-              {aiDecision.verdict}
+              {insights.verdict}
             </h3>
-            <p className="text-gray-300 text-xs sm:text-sm leading-relaxed px-2">
-              {aiDecision.message}
+            <p className="text-gray-300 text-xs sm:text-sm leading-relaxed px-2">{insights.message}</p>
+            <p className="text-[10px] text-gray-500 italic">
+              {insights.source === "gemini" ? "Written by Gemini from your results" : "Worked out from your results"}
             </p>
-            <p className="text-[10px] text-gray-500 italic">✦ AI insights powered by Gemini</p>
           </div>
-        ) : (
-          <p className="text-gray-500 text-xs italic">Awaiting AI recommendation...</p>
         )}
       </motion.div>
 
@@ -225,7 +191,7 @@ export default function AutoInsightsSection() {
           <div className="flex items-center justify-center gap-2 mb-4">
             <Lightbulb className="text-emerald-400 w-5 h-5" />
             <h3 className="text-lg sm:text-xl font-semibold text-emerald-300">
-              AI Recommendations
+              Recommendations
             </h3>
           </div>
           <ul className="space-y-2 text-gray-300 text-sm sm:text-base leading-relaxed">

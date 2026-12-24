@@ -7,17 +7,13 @@ interface Rainfall {
   city?: string;
   source?: string;
   annualRainfall?: number;
-  lastYear?: number;
 }
 
 interface RainfallDataCardProps {
-  rainfall: Rainfall | null;
-  locationGranted: boolean;
+  rainfall: Rainfall;
 }
 
-export default function RainfallDataCard({ rainfall, locationGranted }: RainfallDataCardProps) {
-  const isMock = !locationGranted;
-
+export default function RainfallDataCard({ rainfall }: RainfallDataCardProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -37,22 +33,16 @@ export default function RainfallDataCard({ rainfall, locationGranted }: Rainfall
           <h3 className="flex items-center justify-center gap-2 text-2xl font-semibold text-amber-400">
             <Droplets className="w-5 h-5 text-amber-400" /> Rainfall Insights
           </h3>
-          {isMock && (
-            <p className="text-xs text-gray-500 italic mt-1">
-              Showing mock data — location access not granted
-            </p>
-          )}
         </motion.div>
 
         <div className="grid grid-cols-2 gap-5 pt-2">
           <InfoBlock label="City" value={rainfall?.city || "N/A"} icon={<MapPin className="w-4 h-4 text-amber-400" />} />
           <InfoBlock label="Source" value={rainfall?.source || "N/A"} icon={<CloudRain className="w-4 h-4 text-amber-400" />} />
-          <InfoBlock label="Annual Avg" value={rainfall?.annualRainfall ? `${rainfall.annualRainfall} mm` : "—"} />
-          <InfoBlock label="Last Month" value={rainfall?.lastYear ? `${rainfall.lastYear} mm` : "—"} />
+          <InfoBlock label="Yearly Average" value={rainfall?.annualRainfall ? `${rainfall.annualRainfall} mm` : "—"} />
         </div>
 
         <p className="text-xs text-gray-500 italic border-t border-gray-800 pt-3">
-          Based on regional meteorological averages.
+          Used in the analysis unless you type another figure.
         </p>
       </div>
     </motion.div>

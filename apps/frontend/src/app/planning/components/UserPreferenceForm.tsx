@@ -1,21 +1,21 @@
 "use client";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Wand2, Settings, Clock, Droplets, ChevronDown } from "lucide-react";
+import { Wand2, Settings, Droplets, ChevronDown } from "lucide-react";
+import type { Preferences } from "../services/buildPlan";
 
 export default function UserPreferenceForm({
   onGenerate,
   loading,
 }: {
-  onGenerate: (p: any) => void;
+  onGenerate: (p: Preferences) => void;
   loading?: boolean;
 }) {
-  const [budget, setBudget] = useState("medium");
-  const [goal, setGoal] = useState("partial");
-  const [maintenance, setMaintenance] = useState("professional");
-  const [timeframe, setTimeframe] = useState("3 months");
+  const [budget, setBudget] = useState<Preferences["budget"]>("medium");
+  const [goal, setGoal] = useState<Preferences["goal"]>("partial");
+  const [maintenance, setMaintenance] = useState<Preferences["maintenance"]>("professional");
 
-  const handleSubmit = () => onGenerate({ budget, goal, maintenance, timeframe });
+  const handleSubmit = () => onGenerate({ budget, goal, maintenance });
 
   return (
     <motion.div
@@ -44,7 +44,7 @@ export default function UserPreferenceForm({
           <div className="relative group">
             <select
               value={budget}
-              onChange={(e) => setBudget(e.target.value)}
+              onChange={(e) => setBudget(e.target.value as Preferences["budget"])}
               className="w-full appearance-none bg-[#0B0E0C]/60 backdrop-blur-md border border-white/10 text-gray-100 rounded-xl px-3 py-2 pr-10 focus:ring-2 focus:ring-amber-400/80 focus:shadow-[0_0_15px_rgba(245,158,11,0.25)] transition-all outline-none"
             >
               <option value="low">Low</option>
@@ -63,7 +63,7 @@ export default function UserPreferenceForm({
           <div className="relative group">
             <select
               value={goal}
-              onChange={(e) => setGoal(e.target.value)}
+              onChange={(e) => setGoal(e.target.value as Preferences["goal"])}
               className="w-full appearance-none bg-[#0B0E0C]/60 backdrop-blur-md border border-white/10 text-gray-100 rounded-xl px-3 py-2 pr-10 focus:ring-2 focus:ring-emerald-400/80 focus:shadow-[0_0_15px_rgba(16,185,129,0.25)] transition-all outline-none"
             >
               <option value="partial">Partial (supplement)</option>
@@ -81,7 +81,7 @@ export default function UserPreferenceForm({
           <div className="relative group">
             <select
               value={maintenance}
-              onChange={(e) => setMaintenance(e.target.value)}
+              onChange={(e) => setMaintenance(e.target.value as Preferences["maintenance"])}
               className="w-full appearance-none bg-[#0B0E0C]/60 backdrop-blur-md border border-white/10 text-gray-100 rounded-xl px-3 py-2 pr-10 focus:ring-2 focus:ring-sky-400/80 focus:shadow-[0_0_15px_rgba(56,189,248,0.25)] transition-all outline-none"
             >
               <option value="professional">Professional</option>
@@ -91,18 +91,6 @@ export default function UserPreferenceForm({
           </div>
         </div>
 
-        {/* ===== Timeframe ===== */}
-        <div className="flex flex-col">
-          <label className="flex items-center gap-2 text-sm text-gray-300 mb-1">
-            <Clock className="h-4 w-4 text-amber-400" /> Implementation timeframe
-          </label>
-          <input
-            value={timeframe}
-            onChange={(e) => setTimeframe(e.target.value)}
-            placeholder="e.g., 3 months"
-            className="bg-[#0B0E0C]/60 backdrop-blur-md border border-white/10 text-gray-100 rounded-xl px-3 py-2 placeholder-gray-500 focus:ring-2 focus:ring-amber-400/80 focus:shadow-[0_0_15px_rgba(245,158,11,0.25)] focus:outline-none transition-all"
-          />
-        </div>
       </div>
 
       {/* ===== Submit Button (hydration-safe) ===== */}
@@ -119,9 +107,6 @@ export default function UserPreferenceForm({
           {loading ? "Generating..." : "Generate Plan"}
         </button>
 
-        <p className="text-xs text-gray-500 text-center mt-2">
-          Takes less than 10 seconds ✨
-        </p>
       </div>
     </motion.div>
   );

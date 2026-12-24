@@ -13,36 +13,25 @@ import {
   CartesianGrid,
 } from "recharts";
 
-const rainfallData = [
-  { month: "Jan", rainfall: 60, demand: 120 },
-  { month: "Mar", rainfall: 110, demand: 100 },
-  { month: "May", rainfall: 220, demand: 160 },
-  { month: "Jul", rainfall: 400, demand: 180 },
-  { month: "Sep", rainfall: 360, demand: 140 },
-  { month: "Nov", rainfall: 120, demand: 130 },
+import { EXAMPLE_HOME, EXAMPLE_TEXT, exampleReport } from "src/lib/exampleHome";
+
+const example = exampleReport();
+const thousandLitres = (litres: number) => Math.round(litres / 100) / 10;
+
+const rainfallData = example.charts.monthlyRainfallTrend.map(({ month, netHarvest_L }) => ({
+  month,
+  collected: thousandLitres(netHarvest_L),
+  needed: Math.round((example.summary.annualDemand_kL / 12) * 10) / 10,
+}));
+
+const waterData = [
+  { name: "Needed", volume: example.summary.annualDemand_kL },
+  { name: "Collected", volume: example.summary.annualHarvest_kL },
+  { name: "Used", volume: thousandLitres(example.hydrology.usedWater_L) },
+  { name: "Overflow", volume: thousandLitres(example.hydrology.overflowLoss_L) },
 ];
 
-const rechargeData = [
-  { name: "2021", recharge: 180, consumption: 250 },
-  { name: "2022", recharge: 210, consumption: 260 },
-  { name: "2023", recharge: 280, consumption: 240 },
-  { name: "2024", recharge: 300, consumption: 230 },
-  { name: "2025", recharge: 350, consumption: 220 },
-];
-
-const savingsData = [
-  { year: "1", savings: 8 },
-  { year: "2", savings: 14 },
-  { year: "3", savings: 22 },
-  { year: "4", savings: 31 },
-  { year: "5", savings: 42 },
-];
-
-const tankData = [
-  { size: "Small (2k L)", cost: "₹15k", coverage: "25%" },
-  { size: "Medium (5k L)", cost: "₹30k", coverage: "55%" },
-  { size: "Large (10k L)", cost: "₹55k", coverage: "90%" },
-];
+const savingsData = example.charts.costBenefitTrend.map(({ year, savings_INR }) => ({ year, savings: savings_INR }));
 
 export default function ResultsAnalytics() {
   return (
@@ -81,41 +70,40 @@ export default function ResultsAnalytics() {
           </span>
         </h2>
         <p className="text-gray-300 text-lg">
-          <span className="text-amber-400">See your water potential</span> — visually, instantly, and beautifully.
+          An example for {EXAMPLE_TEXT}. Water costs ₹{EXAMPLE_HOME.waterCost_INR_L * 1000} per 1,000 litres.
         </p>
       </motion.div>
 
       {/* 📊 Dashboard Grid */}
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 px-8">
         {/* Rainfall vs Demand */}
-        <Card title="🌦️ Rainfall vs Demand" accent="text-cyan-300" hoverBorder="hover:border-cyan-400/30">
+        <Card title="Rain Collected vs Water Needed (thousand litres)" accent="text-cyan-300" hoverBorder="hover:border-cyan-400/30">
           <ResponsiveContainer width="100%" height={240}>
             <LineChart data={rainfallData}>
               <XAxis dataKey="month" stroke="#777" />
               <YAxis stroke="#777" />
               <Tooltip contentStyle={{ backgroundColor: "#0C0E0F", border: "1px solid #333", color: "#fff" }} />
-              <Line type="monotone" dataKey="rainfall" stroke="#22d3ee" strokeWidth={2.5} dot={{ r: 3, fill: "#22d3ee" }} />
-              <Line type="monotone" dataKey="demand" stroke="#facc15" strokeWidth={2.5} dot={{ r: 3, fill: "#facc15" }} />
+              <Line type="monotone" dataKey="collected" name="Collected" stroke="#22d3ee" strokeWidth={2.5} dot={{ r: 3, fill: "#22d3ee" }} />
+              <Line type="monotone" dataKey="needed" name="Needed" stroke="#facc15" strokeWidth={2.5} dot={{ r: 3, fill: "#facc15" }} />
             </LineChart>
           </ResponsiveContainer>
         </Card>
 
         {/* Recharge vs Consumption */}
-        <Card title="💧 Recharge vs Consumption" accent="text-emerald-300" hoverBorder="hover:border-emerald-400/30">
+        <Card title="Where the Water Goes (thousand litres a year)" accent="text-emerald-300" hoverBorder="hover:border-emerald-400/30">
           <ResponsiveContainer width="100%" height={240}>
-            <BarChart data={rechargeData}>
+            <BarChart data={waterData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#1e1e1e" />
               <XAxis dataKey="name" stroke="#777" />
               <YAxis stroke="#777" />
               <Tooltip contentStyle={{ backgroundColor: "#0C0E0F", border: "1px solid #333", color: "#fff" }} />
-              <Bar dataKey="recharge" fill="#22c55e" radius={6} />
-              <Bar dataKey="consumption" fill="#facc15" radius={6} />
+              <Bar dataKey="volume" name="Volume" fill="#22c55e" radius={6} />
             </BarChart>
           </ResponsiveContainer>
         </Card>
 
         {/* Savings Projection */}
-        <Card title="📈 5-Year Savings Projection" accent="text-amber-300" hoverBorder="hover:border-amber-400/30">
+        <Card title="Savings Each Year (₹)" accent="text-amber-300" hoverBorder="hover:border-amber-400/30">
           <ResponsiveContainer width="100%" height={240}>
             <LineChart data={savingsData}>
               <XAxis dataKey="year" stroke="#777" />
@@ -127,21 +115,19 @@ export default function ResultsAnalytics() {
         </Card>
 
         {/* Tank Recommendation */}
-        <Card title="🏠 Tank Size Recommendations" accent="text-blue-300" hoverBorder="hover:border-blue-400/30">
+        <Card title="Tank Size and Days Covered" accent="text-blue-300" hoverBorder="hover:border-blue-400/30">
           <table className="w-full text-sm text-gray-200">
             <thead>
               <tr className="text-left border-b border-gray-700/50">
                 <th className="pb-2">Size</th>
-                <th className="pb-2">Cost</th>
-                <th className="pb-2">Coverage</th>
+                <th className="pb-2">Days the tank is enough</th>
               </tr>
             </thead>
             <tbody>
-              {tankData.map((t, i) => (
-                <tr key={i} className="hover:bg-white/5 transition-all duration-200">
-                  <td className="py-2">{t.size}</td>
-                  <td className="py-2 text-amber-300">{t.cost}</td>
-                  <td className="py-2">{t.coverage}</td>
+              {example.charts.tankReliability.map(({ size, reliability }) => (
+                <tr key={size} className="hover:bg-white/5 transition-all duration-200">
+                  <td className="py-2">{size.toLocaleString("en-IN")} L</td>
+                  <td className="py-2 text-amber-300">{reliability}%</td>
                 </tr>
               ))}
             </tbody>
@@ -149,21 +135,12 @@ export default function ResultsAnalytics() {
         </Card>
       </div>
 
-      {/* Tagline */}
-      <motion.p
-        initial={{ opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        className="mt-24 text-center text-sm text-gray-400"
-      >
-        “Every drop visualized — every insight amplified.”
-      </motion.p>
     </section>
   );
 }
 
 /* 🎨 Reusable Card Component */
-function Card({ children, title, accent, hoverBorder }: any) {
+function Card({ children, title, accent, hoverBorder }: { children: React.ReactNode; title: string; accent: string; hoverBorder: string }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}

@@ -2,30 +2,34 @@
 
 import { motion } from "framer-motion";
 import { Droplets, Leaf, Coins, BarChart3 } from "lucide-react";
+import { exampleReport, EXAMPLE_TEXT } from "src/lib/exampleHome";
+
+const example = exampleReport();
+const whole = (value: number) => Math.round(value).toLocaleString("en-IN");
 
 const metrics = [
   {
     icon: <Droplets className="w-7 h-7 text-cyan-400" />,
-    label: "Groundwater Recharge",
-    value: "2,40,000 L / year",
+    label: "Rain Used at Home",
+    value: `${whole(example.hydrology.usedWater_L)} L a year`,
     color: "from-cyan-400 to-blue-400",
   },
   {
     icon: <Coins className="w-7 h-7 text-amber-400" />,
-    label: "Economic Benefit",
-    value: "₹18,000 saved / year",
+    label: "Water Bill Savings",
+    value: `₹${whole(example.financials.annualSavings_INR)} saved a year`,
     color: "from-amber-400 to-yellow-300",
   },
   {
     icon: <Leaf className="w-7 h-7 text-emerald-400" />,
     label: "Carbon Savings",
-    value: "320 kg CO₂ reduced",
+    value: `${whole(example.environmentalImpact.co2Saved_kg_perYear)} kg CO₂ avoided a year`,
     color: "from-emerald-400 to-teal-300",
   },
   {
     icon: <BarChart3 className="w-7 h-7 text-blue-400" />,
-    label: "Reduced Dependency",
-    value: "↓ 65% external water",
+    label: "Share of Water Need",
+    value: `${whole(example.summary.coverage_percent)}% from rain`,
     color: "from-blue-400 to-cyan-300",
   },
 ];
@@ -53,7 +57,7 @@ export default function ImpactMetrics() {
           of RainCheck
         </h2>
         <p className="text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed">
-          Every RainCheck simulation saves water, money, and the planet — in one click.
+          Worked out for {EXAMPLE_TEXT}. Your own result will differ.
         </p>
       </motion.div>
 
@@ -79,21 +83,6 @@ export default function ImpactMetrics() {
         ))}
       </div>
 
-      {/* Floating Stat */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1 }}
-        className="mt-16 text-center text-sm text-gray-400"
-      >
-        💧 On average, each{" "}
-        <span className="text-amber-400 font-medium">RainCheck user</span> helps
-        recharge over{" "}
-        <span className="text-cyan-400 font-semibold">
-          2,40,000 liters of groundwater
-        </span>{" "}
-        every year.
-      </motion.div>
     </section>
   );
 }

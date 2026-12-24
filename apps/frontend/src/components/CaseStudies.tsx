@@ -1,13 +1,24 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { exampleReport } from "src/lib/exampleHome";
 
 export default function CaseStudies() {
   const cities = [
-    { city: "Bengaluru", rainfall: "970 mm", feasibility: "88%", payback: "2.5 yrs", coverage: "68%" },
-    { city: "Pune", rainfall: "720 mm", feasibility: "74%", payback: "3.2 yrs", coverage: "56%" },
-    { city: "Delhi", rainfall: "750 mm", feasibility: "81%", payback: "2.8 yrs", coverage: "60%" },
-  ];
+    { city: "Bengaluru", rain_mm: 970 },
+    { city: "Pune", rain_mm: 720 },
+    { city: "Mumbai", rain_mm: 2200 },
+  ].map(({ city, rain_mm }) => {
+    const { score, summary } = exampleReport(rain_mm);
+    return {
+      city,
+      rainfall: `about ${rain_mm.toLocaleString("en-IN")} mm`,
+      feasibility: `${score} / 100`,
+      payback: `${summary.payback_years} years`,
+      coverage: `${Math.round(summary.coverage_percent)}%`,
+      score,
+    };
+  });
 
   return (
     <section className="relative min-h-[100vh] bg-[#0B0B0C] flex flex-col items-center justify-center overflow-hidden px-6 py-24 text-gray-200">
@@ -29,11 +40,10 @@ export default function CaseStudies() {
         className="text-center mb-20"
       >
         <h2 className="text-4xl sm:text-5xl font-light text-white mb-4">
-          Case Studies
+          The Same Home in Three Cities
         </h2>
         <p className="text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed">
-          Simulated insights from Indian cities showing how RainCheck adapts to
-          unique rainfall patterns and economic contexts.
+          Examples, not real customers. A home of four with a 120 m² roof and an 8,000 L tank, with only the rain changed.
         </p>
       </motion.div>
 
@@ -63,7 +73,7 @@ export default function CaseStudies() {
                 <span className="text-gray-300">{c.rainfall}</span>
               </div>
               <div className="flex justify-between border-b border-white/5 pb-2">
-                <span>Feasibility</span>
+                <span>Score</span>
                 <span className="text-gray-300">{c.feasibility}</span>
               </div>
               <div className="flex justify-between border-b border-white/5 pb-2">
@@ -71,7 +81,7 @@ export default function CaseStudies() {
                 <span className="text-gray-300">{c.payback}</span>
               </div>
               <div className="flex justify-between">
-                <span>Coverage Potential</span>
+                <span>Water need covered</span>
                 <span className="text-gray-300">{c.coverage}</span>
               </div>
             </div>
@@ -79,7 +89,7 @@ export default function CaseStudies() {
             {/* Accent bar animation */}
             <motion.div
               initial={{ width: 0 }}
-              whileInView={{ width: `${parseInt(c.feasibility)}%` }}
+              whileInView={{ width: `${c.score}%` }}
               transition={{ duration: 1, ease: "easeOut", delay: i * 0.3 }}
               className="absolute bottom-0 left-0 h-[3px] bg-gradient-to-r from-amber-400 to-cyan-400 rounded-tr-2xl"
             />
@@ -94,8 +104,7 @@ export default function CaseStudies() {
         transition={{ duration: 0.6, delay: 0.3 }}
         className="mt-20 text-gray-500 text-sm text-center"
       >
-        RainCheck’s adaptive models evolve for every region — merging local climate,
-        infrastructure, and policy to ensure optimal results.
+        Rainfall figures are rounded. A real analysis uses ten years of daily rain for your exact place.
       </motion.p>
     </section>
   );

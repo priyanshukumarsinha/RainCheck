@@ -1,17 +1,13 @@
 "use client";
 
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import { FileDown } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useMounted } from "src/lib/useMounted";
 
 export default function DownloadableReports() {
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  const mounted = useMounted();
 
   const rotateX = useSpring(useTransform(mouseY, [0, 800], [8, -8]), {
     stiffness: 60,
@@ -25,22 +21,6 @@ export default function DownloadableReports() {
   const handleMouseMove = (e: React.MouseEvent) => {
     mouseX.set(e.clientX);
     mouseY.set(e.clientY);
-  };
-
-  const handleDownload = () => {
-    toast.success("✨ Report is being generated...", {
-      position: "bottom-right",
-      style: {
-        backgroundColor: "#fbbf24", // amber-400
-        color: "#0B0B0C",
-        borderRadius: "10px",
-        fontWeight: 500,
-        padding: "14px 20px",
-        boxShadow: "0 4px 20px rgba(251,191,36,0.3)",
-      },
-      autoClose: 2500,
-      hideProgressBar: true,
-    });
   };
 
   if (!mounted)
@@ -87,21 +67,19 @@ export default function DownloadableReports() {
           transition={{ delay: 0.2, duration: 0.7 }}
           className="text-gray-400 text-lg md:text-xl max-w-3xl mx-auto mb-12 leading-relaxed"
         >
-          Instantly receive a personalized PDF covering rainfall yield, tank
-          sizing, ROI analysis, and environmental benefits — designed for
-          sustainability submissions and RWH compliance.
+          Finish the analysis and get your results on one page that you can print or save as a PDF.
         </motion.p>
 
         {/* Download Button */}
-        <motion.button
+        <motion.a
           whileHover={{ scale: 1.07 }}
           whileTap={{ scale: 0.96 }}
-          onClick={handleDownload}
+          href="/analysis"
           className="group inline-flex items-center gap-3 px-10 py-4 bg-amber-400 text-black font-medium rounded-full text-lg hover:bg-amber-300 hover:shadow-[0_0_20px_rgba(251,191,36,0.4)] transition-all duration-300"
         >
           <FileDown className="w-5 h-5 group-hover:translate-y-[-1px] transition-transform" />
-          Download Report
-        </motion.button>
+          Start an Analysis
+        </motion.a>
 
         {/* Information Grid */}
         <motion.div
@@ -111,31 +89,28 @@ export default function DownloadableReports() {
           className="grid md:grid-cols-3 gap-6 mt-20 text-left"
         >
           {[
-            { title: "Catchment & Roof Analysis", color: "text-amber-400" },
-            { title: "Rainfall & Yield Summary", color: "text-gray-300" },
-            { title: "Tank Size Recommendation", color: "text-gray-300" },
-            { title: "Financial ROI & Payback", color: "text-amber-400" },
-            { title: "Environmental Benefits", color: "text-gray-300" },
-            { title: "Policy & Sustainability Insights", color: "text-gray-300" },
+            { title: "Your home", desc: "Roof, rain, tank and the water you need." },
+            { title: "Water", desc: "How much is collected, used and lost to overflow." },
+            { title: "Money", desc: "Cost, yearly savings, payback and the result after ten years." },
+            { title: "Environment", desc: "Carbon dioxide and tanker trips avoided." },
+            { title: "What to do next", desc: "Steps that follow from your own numbers." },
+            { title: "How it was worked out", desc: "The rainfall source and the assumptions." },
           ].map((item, i) => (
             <motion.div
               key={i}
               whileHover={{ scale: 1.04 }}
               className="bg-white/[0.04] backdrop-blur-md border border-white/10 p-6 rounded-2xl hover:bg-white/[0.08] transition-all duration-300"
             >
-              <h4 className={`${item.color} font-semibold text-lg mb-2`}>
+              <h4 className="text-amber-400 font-semibold text-lg mb-2">
                 {item.title}
               </h4>
               <p className="text-gray-400 text-sm leading-relaxed">
-                Detailed evaluation and expert-backed recommendations to support
-                your sustainable water strategy.
+                {item.desc}
               </p>
             </motion.div>
           ))}
         </motion.div>
       </motion.div>
-
-      <ToastContainer />
 
       {/* Soft bottom fade */}
       <div className="absolute bottom-0 w-full h-40 bg-gradient-to-t from-[#0B0B0C] to-transparent" />

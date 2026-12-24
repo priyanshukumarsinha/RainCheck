@@ -3,24 +3,12 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { CheckCircle2, Clock, Wrench } from "lucide-react";
+import type { Plan } from "../services/buildPlan";
 
-const defaultSteps = [
-  { title: "Site Inspection & Load Check", desc: "Evaluate roof capacity and water flow feasibility." },
-  { title: "Tank Procurement", desc: "Order and deliver the recommended tank based on site data." },
-  { title: "Filtration & First-Flush Installation", desc: "Install pre-filtration and debris removal systems." },
-  { title: "Piping & Overflow/Recharge Setup", desc: "Connect inflow, overflow, and recharge systems." },
-  { title: "Testing & Commissioning", desc: "Run test flow and finalize connections for operation." },
-];
+type TimelineStep = Plan["timeline"][number];
 
-// Local types for the timeline items
-interface TimelineStep {
-  title?: string;
-  step?: string;
-  desc: string;
-}
-
-export default function TimelineAndTasksBoard({ plan }: { plan?: any }) {
-  const steps = plan?.timeline || defaultSteps;
+export default function TimelineAndTasksBoard({ plan }: { plan: Plan }) {
+  const steps = plan.timeline;
   const [completed, setCompleted] = useState<number>(0);
 
   const handleProgress = (idx: number) => setCompleted(idx + 1);
@@ -87,7 +75,7 @@ export default function TimelineAndTasksBoard({ plan }: { plan?: any }) {
                         : "text-gray-200"
                     }`}
                   >
-                    {step.title || step.step}
+                    {step.title} <span className="text-xs text-gray-500">about {step.days} {step.days === 1 ? "day" : "days"}</span>
                   </p>
                   {isDone ? (
                     <CheckCircle2 className="h-5 w-5 text-emerald-400" />
@@ -104,7 +92,7 @@ export default function TimelineAndTasksBoard({ plan }: { plan?: any }) {
 
       {/* Footer */}
       <div className="mt-6 text-center text-xs text-gray-500">
-        Tap on a step to mark progress and visualize your installation journey.
+        Tap a step to mark it done.
       </div>
     </motion.div>
   );

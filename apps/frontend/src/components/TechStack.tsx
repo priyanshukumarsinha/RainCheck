@@ -6,21 +6,12 @@ import {
   SiReact,
   SiTypescript,
   SiTailwindcss,
-  SiShadcnui,
   SiFramer,
-  SiNodedotjs,
-  SiExpress,
-  SiPrisma,
-  SiPostgresql,
-  SiMongodb,
   SiVercel,
-  SiGithubactions,
-  SiOpenai,
-  SiMapbox,
-  SiJest,
-  SiCypress,
   SiTurborepo,
   SiPnpm,
+  SiLeaflet,
+  SiGooglegemini,
 } from "react-icons/si";
 
 const icons = [
@@ -28,21 +19,12 @@ const icons = [
   { icon: <SiReact />, color: "#61dafb" },
   { icon: <SiTypescript />, color: "#3178c6" },
   { icon: <SiTailwindcss />, color: "#38bdf8" },
-  { icon: <SiShadcnui />, color: "#a78bfa" },
   { icon: <SiFramer />, color: "#e11d48" },
-  { icon: <SiNodedotjs />, color: "#68a063" },
-  { icon: <SiExpress />, color: "#ffffff" },
-  { icon: <SiPrisma />, color: "#0c344b" },
-  { icon: <SiPostgresql />, color: "#0064a5" },
-  { icon: <SiMongodb />, color: "#00ed64" },
   { icon: <SiVercel />, color: "#ffffff" },
-  { icon: <SiGithubactions />, color: "#2088FF" },
-  { icon: <SiOpenai />, color: "#10a37f" },
-  { icon: <SiMapbox />, color: "#4264fb" },
-  { icon: <SiJest />, color: "#C63D14" },
-  { icon: <SiCypress />, color: "#58d68d" },
   { icon: <SiTurborepo />, color: "#ffffff" },
   { icon: <SiPnpm />, color: "#f9ad00" },
+  { icon: <SiLeaflet />, color: "#7cb342" },
+  { icon: <SiGooglegemini />, color: "#8e9eff" },
 ];
 
 export default function TechStack() {
@@ -68,7 +50,7 @@ export default function TechStack() {
           </span>
         </h2>
         <p className="text-gray-400 text-lg">
-          Built with precision and simplicity — every layer powers RainCheck’s intelligence.
+          What RainCheck is built with.
         </p>
       </motion.div>
 
@@ -108,7 +90,7 @@ export default function TechStack() {
         transition={{ duration: 1.3, ease: "easeOut" }}
         className="mt-20 text-sm text-gray-500"
       >
-        Modern stack. Minimal design. Maximum performance ⚡
+        
       </motion.p>
     </section>
   );

@@ -1,25 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { useMounted } from "src/lib/useMounted";
 
 export default function CallToAction() {
-  const [dots, setDots] = useState<{ x: number; y: number }[]>([]);
-
-  // Generate random positions only on client
-  useEffect(() => {
-    const generated = Array.from({ length: 10 }, () => ({
+  // Random positions differ on the server, so they are drawn only in the browser
+  const mounted = useMounted();
+  const [dots] = useState(() =>
+    Array.from({ length: 10 }, () => ({
       x: Math.random() * 1200,
       y: Math.random() * 600,
-    }));
-    setDots(generated);
-  }, []);
+    }))
+  );
 
   return (
     <section className="relative flex flex-col items-center justify-center py-20">
       <div className="absolute inset-0 overflow-hidden">
-        {dots.map((dot, i) => (
+        {mounted && dots.map((dot, i) => (
           <motion.div
             key={i}
             className="absolute w-3 h-3 bg-amber-400/20 rounded-full"
@@ -45,7 +44,7 @@ export default function CallToAction() {
         Ready to Implement Rainwater Harvesting?
       </h2>
       <p className="text-gray-400 mt-4 text-sm max-w-lg text-center">
-        Explore your personalized roadmap with cost, vendors, and subsidy insights.
+        Get a plan with a tank size, a cost split and the steps to follow.
       </p>
       <Link href="/analysis">
         <motion.button

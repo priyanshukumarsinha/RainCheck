@@ -1,22 +1,21 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useMounted } from "src/lib/useMounted";
 import { Users, Globe2, BarChart3 } from "lucide-react";
 
 export default function CommunityVision() {
-  const [particles, setParticles] = useState<{ x: number; y: number; delay: number; duration: number }[]>([]);
-
-  // Generate random positions *only on client*
-  useEffect(() => {
-    const p = Array.from({ length: 15 }, () => ({
+  // Random positions differ on the server, so they are drawn only in the browser
+  const mounted = useMounted();
+  const [particles] = useState(() =>
+    Array.from({ length: 15 }, () => ({
       x: Math.random() * 1200,
       y: Math.random() * 800,
       delay: Math.random() * 2,
       duration: 6 + Math.random() * 6,
-    }));
-    setParticles(p);
-  }, []);
+    }))
+  );
 
   return (
     <section className="relative min-h-[100vh] flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#0B0B0C] via-[#101316] to-[#1A0F06] text-gray-200">
@@ -25,7 +24,7 @@ export default function CommunityVision() {
 
       {/* Flowing ambient dots (client-rendered only) */}
       <div className="absolute w-full h-full overflow-hidden">
-        {particles.map((p, i) => (
+        {mounted && particles.map((p, i) => (
           <motion.span
             key={i}
             className="absolute w-2 h-2 bg-amber-400/30 rounded-full"
@@ -62,19 +61,9 @@ export default function CommunityVision() {
             <span className="text-amber-400">data-driven sustainability</span> choices.
           </p>
           <p className="text-gray-400 text-lg leading-relaxed">
-            Aggregated simulations from households help{" "}
-            <span className="text-amber-400">city planners</span> monitor recharge impacts and shape{" "}
-            <span className="text-amber-400">effective water policies</span> for a sustainable future.
+            Next, results that people choose to share could help <span className="text-amber-400">city planners</span> see where recharge is needed most.
           </p>
 
-          <div className="flex gap-4 mt-10">
-            <div className="flex items-center gap-2 text-sm text-gray-300">
-              <Users className="text-amber-400 w-5 h-5" /> 5000+ Citizens Joined
-            </div>
-            <div className="flex items-center gap-2 text-sm text-gray-300">
-              <Globe2 className="text-amber-400 w-5 h-5" /> 120+ Cities Analyzed
-            </div>
-          </div>
         </motion.div>
 
         {/* Right: Floating visual */}

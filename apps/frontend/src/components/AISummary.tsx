@@ -3,10 +3,13 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 
+import { EXAMPLE_TEXT, exampleReport } from "src/lib/exampleHome";
+
+const { summary } = exampleReport();
+const summaryText = `Rain could supply ${Math.round(summary.coverage_percent)}% of the water this home uses, and the tank alone would be enough on ${summary.reliability_percent}% of days. The cost comes back in about ${summary.payback_years} years.`;
+
 export default function AISummary() {
   const [textIndex, setTextIndex] = useState(0);
-  const summaryText =
-    "Your water potential is excellent. With a 10kL tank, you can cover 65% of your household demand and recover costs within 3 years.";
 
   useEffect(() => {
     if (textIndex < summaryText.length) {
@@ -39,11 +42,10 @@ export default function AISummary() {
         className="text-center mb-16"
       >
         <h2 className="text-4xl sm:text-5xl font-light text-white mb-4">
-          AI Summary Assistant
+          Results in Plain Words
         </h2>
         <p className="text-gray-400 max-w-2xl mx-auto leading-relaxed">
-          Powered by <span className="text-amber-400">Gemini</span> — delivering personalized,
-          context-aware water insights with natural, human-like explanations.
+          The calculator works out the numbers. Gemini, when it is switched on, only explains them. This example is for {EXAMPLE_TEXT}.
         </p>
       </motion.div>
 
