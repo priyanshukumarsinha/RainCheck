@@ -1,0 +1,145 @@
+{
+  "source": "Open-Meteo weather archive, 2016 to 2025 average",
+  "states": {
+    "Andaman and Nicobar": {
+      "capital": "Port Blair",
+      "rainfall_mm": 2419
+    },
+    "Andhra Pradesh": {
+      "capital": "Amaravati",
+      "rainfall_mm": 1203
+    },
+    "Arunachal Pradesh": {
+      "capital": "Itanagar",
+      "rainfall_mm": 2513
+    },
+    "Assam": {
+      "capital": "Dispur",
+      "rainfall_mm": 2448
+    },
+    "Bihar": {
+      "capital": "Patna",
+      "rainfall_mm": 1224
+    },
+    "Chandigarh": {
+      "capital": "Chandigarh",
+      "rainfall_mm": 789
+    },
+    "Chhattisgarh": {
+      "capital": "Raipur",
+      "rainfall_mm": 1493
+    },
+    "Dadra and Nagar Haveli": {
+      "capital": "Silvassa",
+      "rainfall_mm": 1869
+    },
+    "Daman and Diu": {
+      "capital": "Daman",
+      "rainfall_mm": 1763
+    },
+    "Delhi": {
+      "capital": "New Delhi",
+      "rainfall_mm": 752
+    },
+    "Goa": {
+      "capital": "Panaji",
+      "rainfall_mm": 3075
+    },
+    "Gujarat": {
+      "capital": "Gandhinagar",
+      "rainfall_mm": 1078
+    },
+    "Haryana": {
+      "capital": "Chandigarh",
+      "rainfall_mm": 789
+    },
+    "Himachal Pradesh": {
+      "capital": "Shimla",
+      "rainfall_mm": 1318
+    },
+    "Jammu and Kashmir": {
+      "capital": "Srinagar",
+      "rainfall_mm": 1383
+    },
+    "Jharkhand": {
+      "capital": "Ranchi",
+      "rainfall_mm": 1463
+    },
+    "Karnataka": {
+      "capital": "Bengaluru",
+      "rainfall_mm": 1046
+    },
+    "Kerala": {
+      "capital": "Thiruvananthapuram",
+      "rainfall_mm": 2344
+    },
+    "Lakshadweep": {
+      "capital": "Kavaratti",
+      "rainfall_mm": 1583
+    },
+    "Madhya Pradesh": {
+      "capital": "Bhopal",
+      "rainfall_mm": 1371
+    },
+    "Maharashtra": {
+      "capital": "Mumbai",
+      "rainfall_mm": 2400
+    },
+    "Manipur": {
+      "capital": "Imphal",
+      "rainfall_mm": 1408
+    },
+    "Meghalaya": {
+      "capital": "Shillong",
+      "rainfall_mm": 2367
+    },
+    "Mizoram": {
+      "capital": "Aizawl",
+      "rainfall_mm": 1569
+    },
+    "Nagaland": {
+      "capital": "Kohima",
+      "rainfall_mm": 4345
+    },
+    "Orissa": {
+      "capital": "Bhubaneswar",
+      "rainfall_mm": 1820
+    },
+    "Puducherry": {
+      "capital": "Puducherry",
+      "rainfall_mm": 1274
+    },
+    "Punjab": {
+      "capital": "Chandigarh",
+      "rainfall_mm": 789
+    },
+    "Rajasthan": {
+      "capital": "Jaipur",
+      "rainfall_mm": 660
+    },
+    "Sikkim": {
+      "capital": "Gangtok",
+      "rainfall_mm": 5535
+    },
+    "Tamil Nadu": {
+      "capital": "Chennai",
+      "rainfall_mm": 1357
+    },
+    "Tripura": {
+      "capital": "Agartala",
+      "rainfall_mm": 1826
+    },
+    "Uttar Pradesh": {
+      "capital": "Lucknow",
+      "rainfall_mm": 1087
+    },
+    "Uttaranchal": {
+      "capital": "Dehradun",
+      "rainfall_mm": 1265
+    },
+    "West Bengal": {
+      "capital": "Kolkata",
+      "rainfall_mm": 1893
+    }
+  }
+}

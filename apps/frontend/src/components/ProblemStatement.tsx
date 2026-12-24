@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import rainfall from "src/data/stateRainfall.json";
 import { LeafletSafeMap } from "./LeafletSafeMap";
 
 export default function ProblemStatement() {
@@ -32,10 +33,10 @@ export default function ProblemStatement() {
           transition={{ duration: 0.8, delay: 0.1, ease: "easeOut" }}
           className="text-gray-400 text-lg sm:text-xl leading-relaxed"
         >
-          By 2030, <span className="text-amber-400">21 Indian cities</span> could run
-          out of usable water. Urban homes rely on costly groundwater and tankers — 
-          even though <span className="text-white">60–70% of rainfall</span> could meet
-          this demand if sustainably harvested.
+          Many homes depend on groundwater and <span className="text-amber-400">costly tankers</span>,
+          while most of the rain that falls on their own roof{" "}
+          <span className="text-white">runs into the drain</span>. How much of it is worth
+          keeping depends on where you live.
         </motion.p>
       </div>
 
@@ -58,14 +59,14 @@ export default function ProblemStatement() {
         />
       </motion.div>
 
-      {/* 🧊 Floating Glass Info */}
+      {/* 🧊 Where the figures come from */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 1 }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 bg-white/5 backdrop-blur-md border border-white/10 rounded-full px-6 py-3 text-sm text-gray-300 shadow-md"
+        className="relative z-10 mt-6 max-w-3xl px-6 text-center text-sm text-gray-400"
       >
-        🌧️ Rainfall Density & Water Stress Zones (Data Layer Preview)
+        🌧️ Average yearly rain at each state capital, estimated by a weather model and less exact in the hills. {rainfall.source}
       </motion.div>
     </section>
   );
