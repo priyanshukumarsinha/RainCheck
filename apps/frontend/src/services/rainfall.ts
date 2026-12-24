@@ -1,6 +1,8 @@
 export interface RainfallData {
   annualRainfall_mm: number;
   monthlyData: { month: string; rainfall_mm: number }[];
+  /** Rain on each day of the record, oldest first */
+  dailyRain_mm: number[];
   source: string;
   lastUpdated: string;
 }
@@ -34,6 +36,7 @@ export function averageRainfall(daily: Daily) {
   return {
     annualRainfall_mm: Math.round(monthly.reduce((a, b) => a + b, 0)),
     monthlyData: monthly.map((rain, i) => ({ month: MONTHS[i], rainfall_mm: Math.round(rain) })),
+    dailyRain_mm: daily.precipitation_sum.map((rain) => rain ?? 0),
   };
 }
 

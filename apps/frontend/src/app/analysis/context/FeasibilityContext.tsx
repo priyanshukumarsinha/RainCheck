@@ -2,8 +2,7 @@
 
 import { createContext, useContext, useState, useMemo, useEffect } from "react";
 import { generateFeasibilityReport } from "../lib/feasibility";
-import { generateRecommendationsWithGemini } from "../lib/recommendations";
-import { generateDecisionWithGemini } from "../lib/generateDecisionWithGemini";
+import { getInsights } from "../lib/insights";
 import {
   getAnalysisState,
   saveAnalysisState,
@@ -12,7 +11,6 @@ import {
   AnalysisState,
 } from "src/lib/analysisStateManager";
 import { governmentDataService } from "src/services/GovernmentDataService";
-import robustMock from "../mock/rwh_report.json";
 
 /* ---------------------------------------------
    🎯 INPUT SCHEMA
@@ -37,6 +35,7 @@ interface FeasibilityReport {
   userDetails: Record<string, any>;
   locationData: Record<string, any>;
   catchmentAnalysis: Record<string, any>;
+  hydrology: Record<string, any>;
   waterDemand: Record<string, any>;
   financials: Record<string, any>;
   environmentalImpact: Record<string, any>;
@@ -134,18 +133,35 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
         setSessionId(analysisSId);
       }
 
-      // Step 2: Generate base feasibility model (hydrology + finance)
-      const baseReport = generateFeasibilityReport(input);
+      // Step 2: Work out the water, money and score. Real daily rain is used when it matches the figure on screen.
+      const rainfall = governmentData?.rainfall;
+      const isRealRain = rainfall && rainfall.annualRainfall_mm === input.annualRainfall_mm;
+      const realRain = isRealRain
+        ? {
+            dailyRain_mm: rainfall.dailyRain_mm,
+            monthlyRain_mm: rainfall.monthlyData.map((m: { rainfall_mm: number }) => m.rainfall_mm),
+          }
+        : {};
+      const baseReport = generateFeasibilityReport({ ...input, ...realRain });
+      const biggerTank = generateFeasibilityReport({ ...input, ...realRain, tankSize_L: input.tankSize_L * 2 });
 
-      // Step 3: AI analysis (verdict + recommendations)
-      const [aiVerdict, aiRecs] = await Promise.all([
-        generateDecisionWithGemini(baseReport),
-        generateRecommendationsWithGemini(baseReport),
-      ]);
+      // Step 3: Advice in words, from the server
+      const insights = await getInsights({
+        score: baseReport.score,
+        annualRainfall_mm: input.annualRainfall_mm,
+        roofArea_m2: input.roofArea_m2,
+        tankSize_L: input.tankSize_L,
+        coverage_percent: baseReport.summary.coverage_percent,
+        daysCovered_percent: baseReport.reliability.reliability_percent,
+        biggerTankDays_percent: biggerTank.reliability.reliability_percent,
+        usedWater_L: baseReport.hydrology.usedWater_L,
+        overflow_L: baseReport.hydrology.overflowLoss_L,
+        annualSavings_INR: baseReport.financials.annualSavings_INR,
+        paybackYears: baseReport.financials.paybackYears ?? 0,
+      });
 
       // Step 4: Merge everything into a clean, standardized object
       const mergedReport: FeasibilityReport = {
-        ...robustMock,
         reportId: `RWH-${new Date().getFullYear()}-${input.city.toUpperCase()}-${Math.floor(
           Math.random() * 1000
         )}`,
@@ -160,14 +176,17 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
         locationData: {
           city: input.city,
           averageAnnualRainfall_mm: input.annualRainfall_mm,
+          rainfallSource: isRealRain ? rainfall.source : null,
         },
+
+        hydrology: baseReport.hydrology,
 
         catchmentAnalysis: {
           effectiveCatchmentArea_m2: input.roofArea_m2,
           runoffCoefficient: baseReport.hydrology.runoffCoefficient,
           annualHarvestableWater_kL: baseReport.hydrology.annualHarvestable_L / 1000,
           netAnnualHarvest_kL: baseReport.hydrology.netAnnualHarvest_L / 1000,
-          recommendedTankSize_L: input.tankSize_L,
+          tankSize_L: input.tankSize_L,
         },
 
         waterDemand: {
@@ -182,7 +201,6 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
           paybackYears: baseReport.financials.paybackYears,
           roi_percent: baseReport.financials.roi_percent,
           netSavings10yr: baseReport.financials.netSavings10yr,
-          subsidyEligible: baseReport.financials.subsidyEligible,
         },
 
         environmentalImpact: {
@@ -195,10 +213,7 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
 
         climateTrend: baseReport.climateTrend,
 
-        charts: {
-          monthlyRainfallTrend: baseReport.charts.monthlyRainfallTrend,
-          costBenefitTrend: baseReport.charts.costBenefitTrend,
-        },
+        charts: baseReport.charts,
 
         summary: {
           city: input.city,
@@ -214,11 +229,7 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
           tankSize_L: input.tankSize_L,
         },
 
-        aiGeneratedInsights: {
-          verdict: aiVerdict?.verdict ?? "Feasibility Unknown",
-          message: aiVerdict?.message ?? "AI analysis unavailable.",
-          recommendations: aiRecs ?? [],
-        },
+        aiGeneratedInsights: insights,
       };
 
       // Step 5: Update context state
@@ -241,7 +252,6 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
             paybackPeriod: mergedReport.financials.paybackYears,
             roi: mergedReport.financials.roi_percent,
             netSavings10yr: mergedReport.financials.netSavings10yr,
-            subsidyEligible: mergedReport.financials.subsidyEligible,
           },
           environmentalImpact: {
             groundwaterRecharge: mergedReport.environmentalImpact.groundwaterRecharge_L,
@@ -260,7 +270,8 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
   };
 
   /* Update input handler that syncs to state manager */
-  const handleSetInput = (newInput: FeasibilityInput) => {
+  const handleSetInput = (change: FeasibilityInput | ((previous: FeasibilityInput) => FeasibilityInput)) => {
+    const newInput = typeof change === "function" ? change(input) : change;
     setInput(newInput);
     if (sessionId || getAnalysisState()) {
       const state = getAnalysisState();
@@ -274,20 +285,6 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
   /* ✅ Manually detect location - expose to UI components */
   const handleDetectLocation = async () => {
     await detectLocationAndFetchData();
-  };
-
-  /* ✅ Get rainfall data for city - fetch from government service */
-  const getRainfallForCity = (city: string) => {
-    if (governmentData?.rainfall?.[city]) {
-      return governmentData.rainfall[city];
-    }
-    // Fallback to input if government data unavailable
-    return input.annualRainfall_mm;
-  };
-
-  /* ✅ Get subsidy schemes for state */
-  const getSubsidiesForState = (state: string) => {
-    return governmentData?.subsidies?.[state] || [];
   };
 
   /* ---------------------------------------------
@@ -307,8 +304,6 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
       governmentData,
       locationLoading,
       detectLocation: handleDetectLocation,
-      getRainfallForCity,
-      getSubsidiesForState,
     }),
     [input, report, recommendations, loading, sessionId, userLocation, governmentData, locationLoading]
   );

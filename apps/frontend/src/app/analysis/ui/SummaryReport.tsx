@@ -19,7 +19,7 @@ export default function SummaryReport({ data }: SummaryReportProps) {
   const harvest = Math.round(
   ((data?.summary?.annualHarvest_kL ?? data?.catchmentAnalysis?.annualHarvestableWater_kL ?? 0) * 1000)
 );
-  const tank = data?.catchmentAnalysis?.recommendedTankSize_L ?? 0;
+  const tank = data?.summary?.tankSize_L ?? 0;
   const savings = data?.financials?.annualSavings_INR ?? 0;
   const score = data?.summary?.score ?? data?.score ?? 0;
   const category =
@@ -31,7 +31,7 @@ export default function SummaryReport({ data }: SummaryReportProps) {
     { label: "Roof Area", value: `${roofArea.toLocaleString()} m²` },
     { label: "Annual Rainfall", value: `${rainfall.toLocaleString()} mm` },
     { label: "Harvest Potential", value: `${harvest.toLocaleString()} L` },
-    { label: "Recommended Tank Size", value: `${tank.toLocaleString()} L` },
+    { label: "Tank Size", value: `${tank.toLocaleString()} L` },
     { label: "Annual Savings", value: `₹${savings.toLocaleString()}` },
     { label: "Feasibility Score", value: `${score}/100` },
   ];
@@ -48,18 +48,18 @@ export default function SummaryReport({ data }: SummaryReportProps) {
       case "Highly Feasible":
         return {
           color: "text-emerald-400",
-          msg: "Excellent parameters for RWH. Strong rainfall and good ROI make this a viable investment.",
+          msg: "Rain can carry a good share of this home's water, and the cost comes back in a reasonable time.",
         };
       case "Marginal":
       case "Moderately Feasible":
         return {
           color: "text-amber-400",
-          msg: "Moderate feasibility. Slight improvement in tank size or recharge efficiency recommended.",
+          msg: "Rain can help, but it will not replace the present supply. See the recommendations below.",
         };
       default:
         return {
           color: "text-red-400",
-          msg: "Low feasibility at current parameters. Consider increasing roof area or rainfall capture efficiency.",
+          msg: "With these figures, rain covers little of the need or takes long to pay back.",
         };
     }
   };
