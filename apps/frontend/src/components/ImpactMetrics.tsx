@@ -83,21 +83,6 @@ export default function ImpactMetrics() {
         ))}
       </div>
 
-      {/* Floating Stat */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1 }}
-        className="mt-16 text-center text-sm text-gray-400"
-      >
-        💧 On average, each{" "}
-        <span className="text-amber-400 font-medium">RainCheck user</span> helps
-        recharge over{" "}
-        <span className="text-cyan-400 font-semibold">
-          2,40,000 liters of groundwater
-        </span>{" "}
-        every year.
-      </motion.div>
     </section>
   );
 }

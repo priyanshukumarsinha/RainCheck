@@ -86,19 +86,20 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
       setSessionId(savedState.id);
     }
 
-    // 🌍 Auto-detect user location on mount (silent, non-blocking)
-    detectLocationAndFetchData();
+    // 🌍 Auto-detect user location on mount (silent, non-blocking).
+    // A restored analysis keeps its own place and rainfall.
+    detectLocationAndFetchData(!savedState);
   }, []);
 
   // ✅ Detect location and fetch government data
-  const detectLocationAndFetchData = async () => {
+  const detectLocationAndFetchData = async (useResult = true) => {
     try {
       setLocationLoading(true);
       const location = await governmentDataService.getUserLocation();
       const govData = await governmentDataService.getCompleteGovernmentData(location);
       setGovernmentData(govData);
 
-      if (govData?.location?.city && govData?.location?.state) {
+      if (useResult && govData?.location?.city && govData?.location?.state) {
         setUserLocation({
           city: govData.location.city,
           state: govData.location.state,
@@ -163,9 +164,7 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
 
       // Step 4: Merge everything into a clean, standardized object
       const mergedReport: FeasibilityReport = {
-        reportId: `RWH-${new Date().getFullYear()}-${input.city.toUpperCase()}-${Math.floor(
-          Math.random() * 1000
-        )}`,
+        reportId: `RWH-${new Date().getFullYear()}-${input.city.toUpperCase()}-${Date.now().toString(36).toUpperCase()}`,
 
         userDetails: {
           city: input.city,
@@ -205,7 +204,6 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
         },
 
         environmentalImpact: {
-          groundwaterRecharge_L: baseReport.environmentalImpact.groundwaterRecharge_L,
           co2Saved_tons_perYear: baseReport.environmentalImpact.co2Saved_tons_perYear,
           tankerTripsAvoided: baseReport.environmentalImpact.tankerTripsAvoided,
         },
@@ -255,7 +253,6 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
             netSavings10yr: mergedReport.financials.netSavings10yr,
           },
           environmentalImpact: {
-            groundwaterRecharge: mergedReport.environmentalImpact.groundwaterRecharge_L,
             co2SavedTons: mergedReport.environmentalImpact.co2Saved_tons_perYear,
           },
           climateTrend: {

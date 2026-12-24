@@ -1,10 +1,23 @@
 // /lib/feasibility.ts
 import { driestYear_percent, runTank, typicalMonths, typicalYear } from "./water.ts";
 
-/** Assumed carbon cost of pumping and treating 1,000 litres of supplied water */
-const CO2_KG_PER_KL = 2.5;
-/** Assumed share of overflow that soaks into the ground when it is led to a recharge pit */
-const RECHARGE_SHARE = 0.4;
+/**
+ * Carbon cost of pumping 1,000 litres of supplied water in India:
+ * 1.13 kWh (national average, IIHS 2025) x 0.727 kg of CO2 per kWh (CEA, 2023-24).
+ */
+const CO2_KG_PER_KL = 1.13 * 0.727;
+/**
+ * Share of rain that runs off each kind of roof. Concrete, metal and asbestos are from the
+ * National Water Mission's guidelines on rainwater harvesting. Tile and other roofs are our assumption.
+ */
+const RUNOFF: Record<string, number> = {
+  Concrete: 0.8,
+  "Metal Sheet": 0.85,
+  Asbestos: 0.85,
+  Tile: 0.75,
+  Other: 0.75,
+};
+export const runoffOf = (roofType: string) => RUNOFF[roofType] ?? RUNOFF.Other;
 const TANKER_L = 5000;
 const TANK_SIZES_L = [2000, 4000, 6000, 8000, 10000];
 
@@ -41,14 +54,7 @@ export function generateFeasibilityReport(input: {
   /* -----------------------------------
      🧮 Roof runoff efficiency
   ----------------------------------- */
-  const runoffCoefficients: Record<string, number> = {
-    Concrete: 0.85,
-    "Metal Sheet": 0.9,
-    Tile: 0.8,
-    Asbestos: 0.82,
-    Other: 0.75,
-  };
-  const runoffCoefficient = runoffCoefficients[roofType] ?? 0.85;
+  const runoffCoefficient = runoffOf(roofType);
 
   /* -----------------------------------
      🌧️ Hydrology model
@@ -74,7 +80,6 @@ export function generateFeasibilityReport(input: {
 
   const coverage_percent = annualDemand_L > 0 ? Math.min(100, (tank.used_L / annualDemand_L) * 100) : 0;
   const rainUsed_percent = tank.collected_L > 0 ? (tank.used_L / tank.collected_L) * 100 : 0;
-  const groundwaterRecharge_L = tank.overflow_L * RECHARGE_SHARE;
 
   /* -----------------------------------
      💰 Financial Model
@@ -166,7 +171,6 @@ export function generateFeasibilityReport(input: {
       overflowLoss_L: Math.round(tank.overflow_L),
       firstFlushLossPercent,
       evaporationLossPercent,
-      groundwaterRecharge_L: Math.round(groundwaterRecharge_L),
       rainUsed_percent: Number(rainUsed_percent.toFixed(1)),
     },
     financials: {
@@ -178,7 +182,6 @@ export function generateFeasibilityReport(input: {
       costBenefitTrend,
     },
     environmentalImpact: {
-      groundwaterRecharge_L: Math.round(groundwaterRecharge_L),
       co2Saved_kg_perYear,
       co2Saved_tons_perYear,
       tankerTripsAvoided,

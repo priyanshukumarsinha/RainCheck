@@ -7,6 +7,7 @@ import LocationAndMapSection from "./LocationAndMapSection";
 import ConsumptionDetailsSection from "./ConsumptionDetailsSection";
 import AutoInsightsSection from "./AutoInsightsSection";
 import ResultsSection from "./ResultsSection";
+import SavedReportsSection from "./SavedReportsSection";
 import { FeasibilityProvider, useFeasibility } from "../context/FeasibilityContext";
 import { ChevronDown } from "lucide-react";
 
@@ -96,6 +97,7 @@ export default function AnalysisLayout() {
           </FadeIn>
 
           <ConditionalInsights />
+          <SavedReportsSection />
         </div>
 
         {/* === Footer === */}

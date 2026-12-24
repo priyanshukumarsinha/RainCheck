@@ -94,7 +94,7 @@ export default function DownloadableReports() {
             { title: "Your home", desc: "Roof, rain, tank and the water you need." },
             { title: "Water", desc: "How much is collected, used and lost to overflow." },
             { title: "Money", desc: "Cost, yearly savings, payback and the result after ten years." },
-            { title: "Environment", desc: "Recharge, carbon dioxide and tanker trips avoided." },
+            { title: "Environment", desc: "Carbon dioxide and tanker trips avoided." },
             { title: "What to do next", desc: "Steps that follow from your own numbers." },
             { title: "How it was worked out", desc: "The rainfall source and the assumptions." },
           ].map((item, i) => (

@@ -23,7 +23,7 @@ ${section("Your home", [
 ${section("Water", [
     card("Collected", amount(summary.annualHarvest_kL), "thousand litres a year"),
     card("Used at home", amount(hydrology.usedWater_L), "litres a year"),
-    card("Overflow", amount(hydrology.overflowLoss_L), "litres a year"),
+    card("Overflow", amount(hydrology.overflowLoss_L), "litres a year, which a recharge pit could take"),
     card("Share of need covered", amount(summary.coverage_percent, "%")),
     card("Days the tank was enough", amount(report?.reliability?.reliability_percent, "%")),
     ...(typeof driest === "number" ? [card("Rain in the driest year", amount(driest, "%"), "of an average year")] : []),
@@ -36,7 +36,6 @@ ${section("Money", [
     card("Net result after 10 years", rupees(financials.netSavings10yr)),
   ])}
 ${section("Environment", [
-    card("Groundwater recharge", amount(environmentalImpact.groundwaterRecharge_L), "litres a year, with a recharge pit"),
     card("Carbon dioxide avoided", amount(kilograms(environmentalImpact.co2Saved_tons_perYear)), "kg a year"),
     card("Tanker trips avoided", amount(environmentalImpact.tankerTripsAvoided), "a year"),
   ])}
@@ -50,6 +49,8 @@ ${section("Environment", [
       <h2>How this was worked out</h2>
       <p>Rainfall source: ${safeText(report?.locationData?.rainfallSource || "the figure you entered")}.</p>
       <p>The tank is followed day by day. 5% of rain is taken off for the first flush and 2% for evaporation. Costs, water price and daily use are your own figures.</p>
+      <p>Roof factor: ${amount(hydrology.runoffCoefficient)}. National Water Mission guidelines give 0.80 for a concrete roof and 0.85 for tin or asbestos. The figure for tile and other roofs is our assumption, and so are the 5% and 2% above.</p>
+      <p>Carbon dioxide: 1.13 units of electricity per 1,000 litres (national average for water and sewage pumping, IIHS 2025) and 0.727 kg per unit (Central Electricity Authority, 2023-24).</p>
     </div>
 `);
 }

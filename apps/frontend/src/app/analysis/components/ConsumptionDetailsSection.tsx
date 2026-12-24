@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { runoffOf } from "../lib/feasibility";
 import { useFeasibility } from "../context/FeasibilityContext";
 import { useState, useEffect } from "react";
 import { Droplets, Gauge, Home, Cloud, Coins } from "lucide-react";
@@ -35,7 +36,7 @@ export default function ConsumptionDetailsSection() {
   /* Derived values */
   const totalDailyUse = input.householdSize * input.avgDailyUse_L;
   const monthlyUse = totalDailyUse * 30;
-  const annualHarvest_kL = Math.round((input.annualRainfall_mm * input.roofArea_m2 * 0.85) / 1000);
+  const annualHarvest_kL = Math.round((input.annualRainfall_mm * input.roofArea_m2 * runoffOf(input.roofType)) / 1000);
 
   /* 🧠 Generate full feasibility report */
   const handleGenerate = async () => {
@@ -161,6 +162,11 @@ export default function ConsumptionDetailsSection() {
               </option>
             ))}
           </select>
+          {input.roofType === "Asbestos" && (
+            <p className="mt-2 text-xs text-red-300">
+              The Central Ground Water Board says asbestos roofs are not suitable for rooftop harvesting. Replace the roof or ask an expert first.
+            </p>
+          )}
         </div>
       </div>
 
