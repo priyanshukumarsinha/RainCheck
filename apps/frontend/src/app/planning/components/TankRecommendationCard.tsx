@@ -23,7 +23,7 @@ export default function TankRecommendationCard({
   const [selected, setSelected] = useState<string | null>(null);
 
   const tank = plan?.tank || {};
-  const tankSize = analysis?.tankSize || tank?.recommendedSizeL || "—";
+  const tankSize = tank?.recommendedSizeL?.toLocaleString("en-IN") ?? "—";
   const mainType = tank?.type || "RCC / Plastic (TBD)";
   const justification =
     tank?.justification ||

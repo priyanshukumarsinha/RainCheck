@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useFeasibility } from "../context/FeasibilityContext";
 import RainfallDataCard from "../ui/RainfallDataCard";
-import { mockRainfallData } from "../mock/mockRainfallData";
 
 // Dynamic import for map (no SSR)
 const MapWithPolygon = dynamic(() => import("../ui/MapWithPolygon"), {
@@ -19,12 +18,10 @@ export default function LocationAndMapSection() {
   const [localUserLocation, setLocalUserLocation] = useState<{ lat: number; lng: number } | null>(
     null
   );
-  const [rainfallData, setRainfallData] = useState<any>(mockRainfallData);
+  const [rainfallData, setRainfallData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [permissionGranted, setPermissionGranted] = useState<boolean>(false);
   const [roofArea, setRoofArea] = useState<number | null>(null);
-  const [dataSource, setDataSource] = useState<"government" | "mock">("mock");
 
   /** 🌍 Handle location detection with government data */
   const handleDetectMyLocation = async () => {
@@ -32,14 +29,8 @@ export default function LocationAndMapSection() {
     setError(null);
 
     try {
-      // Use context's detectLocation which handles geo + government data
-      await detectLocation();
-      setPermissionGranted(true);
-    } catch (err) {
-      console.error("Location detection failed:", err);
-      setError("Failed to detect location. Showing mock data.");
-      setDataSource("mock");
-      setRainfallData(mockRainfallData);
+      const found = await detectLocation();
+      if (!found) setError("Your location could not be found. Please enter the yearly rainfall yourself below.");
     } finally {
       setLoading(false);
     }
@@ -71,7 +62,6 @@ export default function LocationAndMapSection() {
       source: rainfall.source,
       dataSource: "government",
     });
-    setDataSource("government");
   }, [userLocation, governmentData]);
 
   return (
@@ -82,7 +72,7 @@ export default function LocationAndMapSection() {
           1. Identify Your Location
         </h2>
         <p className="text-gray-400 max-w-2xl mx-auto text-sm">
-          Detect your location to get real rainfall data from the Open-Meteo weather archive. RainCheck will automatically look up rainfall based on your city.
+          Detect your location to get real rainfall data from the Open-Meteo weather archive. It looks up ten years of rain for your exact place.
         </p>
       </div>
 
@@ -102,12 +92,6 @@ export default function LocationAndMapSection() {
               "🌍 Detect My Location"
             )}
           </button>
-          <button
-            onClick={() => alert("Roof drawing feature coming soon!")}
-            className="px-4 py-2 rounded-md border border-cyan-400 text-cyan-400 text-sm hover:bg-cyan-400 hover:text-black transition-colors"
-          >
-            Draw Roof Area
-          </button>
         </div>
 
         {error && (
@@ -120,7 +104,7 @@ export default function LocationAndMapSection() {
           </motion.p>
         )}
 
-        {dataSource === "government" && (
+        {rainfallData && (
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -140,19 +124,21 @@ export default function LocationAndMapSection() {
         </motion.div>
 
         <p className="text-center text-xs text-gray-500">
-          You can pan, zoom, or redraw anytime.
+          Zoom in to your home, press Draw Roof Area and mark the corners. You can redraw it at any time.
         </p>
       </div>
 
       {/* Rainfall Info Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2, duration: 0.6 }}
-        className="max-w-md mx-auto"
-      >
-        <RainfallDataCard rainfall={rainfallData} locationGranted={permissionGranted} />
-      </motion.div>
+      {rainfallData && (
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2, duration: 0.6 }}
+          className="max-w-md mx-auto"
+        >
+          <RainfallDataCard rainfall={rainfallData} />
+        </motion.div>
+      )}
 
       {/* Summary Text */}
       {roofArea && (

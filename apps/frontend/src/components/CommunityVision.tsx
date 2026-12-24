@@ -62,19 +62,9 @@ export default function CommunityVision() {
             <span className="text-amber-400">data-driven sustainability</span> choices.
           </p>
           <p className="text-gray-400 text-lg leading-relaxed">
-            Aggregated simulations from households help{" "}
-            <span className="text-amber-400">city planners</span> monitor recharge impacts and shape{" "}
-            <span className="text-amber-400">effective water policies</span> for a sustainable future.
+            Next, results that people choose to share could help <span className="text-amber-400">city planners</span> see where recharge is needed most.
           </p>
 
-          <div className="flex gap-4 mt-10">
-            <div className="flex items-center gap-2 text-sm text-gray-300">
-              <Users className="text-amber-400 w-5 h-5" /> 5000+ Citizens Joined
-            </div>
-            <div className="flex items-center gap-2 text-sm text-gray-300">
-              <Globe2 className="text-amber-400 w-5 h-5" /> 120+ Cities Analyzed
-            </div>
-          </div>
         </motion.div>
 
         {/* Right: Floating visual */}

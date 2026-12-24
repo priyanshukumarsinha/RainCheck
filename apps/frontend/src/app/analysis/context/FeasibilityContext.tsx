@@ -111,9 +111,10 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
           annualRainfall_mm: govData.rainfall?.annualRainfall_mm || prev.annualRainfall_mm,
         }));
       }
+      return true;
     } catch (err) {
       console.warn("⚠️ Location detection failed, using defaults:", err);
-      // Falls back to default (Noida)
+      return false;
     } finally {
       setLocationLoading(false);
     }
@@ -283,9 +284,7 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
   };
 
   /* ✅ Manually detect location - expose to UI components */
-  const handleDetectLocation = async () => {
-    await detectLocationAndFetchData();
-  };
+  const handleDetectLocation = () => detectLocationAndFetchData();
 
   /* ---------------------------------------------
      🧩 Context Value

@@ -8,19 +8,19 @@ const features = [
   {
     icon: <CloudRain className="w-7 h-7 text-cyan-300" />,
     title: "Core Simulation",
-    points: ["Real-time rainfall modeling", "Recharge analysis", "Feasibility scoring"],
+    points: ["Ten years of daily rain", "Day by day tank model", "Score out of 100"],
     color: "from-cyan-400/60 to-blue-500/30",
   },
   {
     icon: <Cpu className="w-7 h-7 text-amber-300" />,
     title: "Smart Tools",
-    points: ["Satellite mapping", "Tank optimization", "AI forecasting"],
+    points: ["Draw your roof on a map", "Compare tank sizes", "Printable report and plan"],
     color: "from-yellow-400/60 to-amber-500/30",
   },
   {
     icon: <Globe2 className="w-7 h-7 text-emerald-300" />,
     title: "Sustainability",
-    points: ["CO₂ savings", "Utilization ratio", "Impact scoring"],
+    points: ["CO₂ avoided", "Rain put to use", "Overflow for recharge"],
     color: "from-emerald-400/60 to-teal-500/30",
   },
 ];
@@ -62,9 +62,7 @@ export default function FeaturesCapabilities() {
           transition={{ duration: 0.8 }}
           className="text-gray-300 text-lg leading-relaxed"
         >
-          All intelligence flows from the{" "}
-          <span className="text-cyan-400 font-medium">RainCheck AI Core</span> —  
-          transforming data into insight, and rainfall into opportunity.
+          Everything is worked out from your roof, your tank, your water use and real rain.
         </motion.p>
       </div>
 
@@ -99,7 +97,7 @@ export default function FeaturesCapabilities() {
         >
           <span className="text-sm tracking-wider text-white/90 text-center uppercase">
             RainCheck <br />
-            <span className="font-semibold text-amber-300">AI Core</span>
+            <span className="font-semibold text-amber-300">Calculator</span>
           </span>
 
           {/* Ripple Effect */}
@@ -165,10 +163,7 @@ export default function FeaturesCapabilities() {
         transition={{ duration: 0.8 }}
         className="mt-24 text-center text-sm text-gray-300"
       >
-        Powered by{" "}
-        <span className="text-cyan-300 font-medium">data precision</span>,{" "}
-        <span className="text-amber-300 font-medium">AI intelligence</span>, and{" "}
-        <span className="text-emerald-300 font-medium">climate impact</span>.
+        Every figure can be traced back to your own inputs.
       </motion.p>
     </section>
   );

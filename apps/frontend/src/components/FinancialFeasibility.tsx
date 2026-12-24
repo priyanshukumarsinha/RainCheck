@@ -2,6 +2,18 @@
 
 import { motion } from "framer-motion";
 
+import { EXAMPLE_HOME, EXAMPLE_TEXT, exampleReport } from "src/lib/exampleHome";
+
+const { financials } = exampleReport();
+const rupees = (value: number) => `${value < 0 ? "-" : ""}₹${Math.abs(value).toLocaleString("en-IN")}`;
+
+const figures = [
+  { title: "Installation", value: rupees(EXAMPLE_HOME.installationCost_INR), desc: "The cost you enter" },
+  { title: "Savings", value: rupees(financials.annualSavings_INR), desc: "A year, at piped water prices" },
+  { title: "Payback", value: `${financials.paybackYears} years`, desc: "Shorter if you buy tanker water" },
+  { title: "After 10 years", value: rupees(financials.netSavings10yr), desc: "Savings minus the cost" },
+];
+
 export default function FinancialFeasibility() {
   return (
     <section className="relative min-h-[100vh] w-full flex flex-col items-center justify-center bg-[#0B0B0C] text-gray-200 overflow-hidden px-6">
@@ -27,18 +39,12 @@ export default function FinancialFeasibility() {
         </h2>
 
         <p className="text-gray-400 text-lg leading-relaxed mb-16">
-          A clear view of RainCheck’s economic impact — balancing installation
-          cost, maintenance, available subsidies, and long-term savings.
+          An honest look at the money for {EXAMPLE_TEXT}.
         </p>
 
         {/* Financial summary cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[
-            { title: "CAPEX", value: "₹80,000", desc: "System + installation" },
-            { title: "OPEX", value: "₹10,000/yr", desc: "Maintenance cost" },
-            { title: "Subsidy", value: "Up to 25%", desc: "City-wise incentives" },
-            { title: "ROI", value: "3.5 yrs", desc: "Estimated payback period" },
-          ].map((item, i) => (
+          {figures.map((item, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, y: 15 }}
@@ -64,8 +70,7 @@ export default function FinancialFeasibility() {
           transition={{ duration: 0.8, delay: 0.3 }}
           className="mt-16 text-gray-400 text-sm"
         >
-          RainCheck ensures your sustainability decisions make both environmental
-          and financial sense.
+          Piped water is cheap, so savings alone pay back slowly. RainCheck shows this before you spend.
         </motion.p>
       </motion.div>
     </section>

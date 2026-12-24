@@ -1,51 +1,14 @@
 "use client";
 import { motion } from "framer-motion";
-import { Wallet, Coins, FileText, ChevronDown } from "lucide-react";
+import { Wallet, ChevronDown } from "lucide-react";
 import { useState } from "react";
 
-type CostItem = {
-  label: string;
-  amountINR: number;
-  description?: string;
-};
+import type { Plan } from "../services/buildPlan";
 
-type BudgetEstimatorProps = {
-  analysis?: any;
-  plan?: {
-    cost?: {
-      installationCost?: number;
-      subsidyINR?: number;
-      netCostINR?: number;
-      items?: CostItem[];
-    };
-  };
-};
-
-export default function BudgetEstimator({ analysis, plan }: BudgetEstimatorProps) {
+export default function BudgetEstimator({ plan }: { plan: Plan }) {
   const [open, setOpen] = useState(false);
-
-  // ✅ Proper net cost calculation
-  const estimatedCost =
-    plan?.cost?.installationCost ??
-    analysis?.economicAnalysis?.installationCost ??
-    0;
-  const subsidy =
-    plan?.cost?.subsidyINR ??
-    (analysis?.economicAnalysis?.subsidyEligible ? 10000 : 0);
-
-  const netCost =
-    plan?.cost?.netCostINR ??
-    Math.max(estimatedCost - subsidy, 0); // ensure it never goes negative
-
-  const items: CostItem[] =
-    plan?.cost?.items || [
-      { label: "RCC / HDPE Tank", amountINR: Math.round(estimatedCost * 0.6) },
-      { label: "Filtration Unit", amountINR: Math.round(estimatedCost * 0.15) },
-      { label: "Piping & Plumbing", amountINR: Math.round(estimatedCost * 0.15) },
-      { label: "Labor & Misc.", amountINR: Math.round(estimatedCost * 0.1) },
-    ];
-
-  const total = items.reduce((acc, item) => acc + item.amountINR, 0);
+  const { installationCost: estimatedCost, items } = plan.cost;
+  const total = items.reduce((sum, item) => sum + item.amountINR, 0);
 
   return (
     <motion.div
@@ -60,33 +23,17 @@ export default function BudgetEstimator({ analysis, plan }: BudgetEstimatorProps
           Budget Estimator
         </h3>
         <p className="text-xs text-gray-400 tracking-wide">
-          Estimated cost breakdown and subsidies 💰
+          The cost you entered, split roughly
         </p>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4">
         <div className="flex flex-col items-center justify-center bg-[#0F1412]/60 backdrop-blur-md border border-white/10 rounded-xl p-3 shadow-[0_0_15px_rgba(245,158,11,0.1)]">
           <Wallet className="h-5 w-5 text-amber-400 mb-1" />
           <p className="text-xs text-gray-400">Installation Cost</p>
           <p className="text-lg font-semibold text-amber-300">
             ₹{estimatedCost.toLocaleString()}
-          </p>
-        </div>
-
-        <div className="flex flex-col items-center justify-center bg-[#0F1412]/60 backdrop-blur-md border border-white/10 rounded-xl p-3 shadow-[0_0_15px_rgba(16,185,129,0.1)]">
-          <Coins className="h-5 w-5 text-emerald-400 mb-1" />
-          <p className="text-xs text-gray-400">Estimated Subsidy</p>
-          <p className="text-lg font-semibold text-emerald-300">
-            ₹{subsidy.toLocaleString()}
-          </p>
-        </div>
-
-        <div className="flex flex-col items-center justify-center bg-[#0F1412]/60 backdrop-blur-md border border-white/10 rounded-xl p-3 shadow-[0_0_15px_rgba(56,189,248,0.15)]">
-          <FileText className="h-5 w-5 text-sky-400 mb-1" />
-          <p className="text-xs text-gray-400">Net Cost (after subsidy)</p>
-          <p className="text-lg font-semibold text-sky-300">
-            ₹{netCost.toLocaleString()}
           </p>
         </div>
       </div>
@@ -134,8 +81,7 @@ export default function BudgetEstimator({ analysis, plan }: BudgetEstimatorProps
               </tbody>
             </table>
             <p className="text-xs text-gray-500 mt-3 italic">
-              *Values are indicative and may vary based on vendor quotes and
-              regional subsidies.
+              A rough split of your own figure. Real quotes will differ.
             </p>
           </div>
         )}

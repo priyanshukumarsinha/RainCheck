@@ -16,7 +16,8 @@ import {
 import { Download, FileText, Sparkles, Lightbulb, AlertCircle } from "lucide-react";
 import { useState } from "react";
 import SummaryReport from "../ui/SummaryReport";
-import { openReport } from "../services/PdfReportGenerator";
+import { openPage } from "src/lib/printPage";
+import { buildReportHtml } from "../services/reportHtml";
 import { useFeasibility } from "../context/FeasibilityContext";
 
 export default function ResultsSection() {
@@ -41,7 +42,7 @@ export default function ResultsSection() {
   const handleDownload = () => {
     setDownloadError(null);
     try {
-      openReport(report);
+      openPage(buildReportHtml(report), "raincheck-report.html");
     } catch (error) {
       console.error("Report could not be opened:", error);
       setDownloadError("The report could not be opened. Please try again.");

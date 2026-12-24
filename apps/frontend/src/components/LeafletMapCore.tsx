@@ -68,7 +68,7 @@ export default function LeafletMapCore() {
   useEffect(() => {
     fetch("/india_states.geojson")
       .then((r) => r.json())
-      .then((data) => {setGeoData(data); console.log(data);})
+      .then((data) => {setGeoData(data);})
       .catch((e) => console.error("Failed to load GeoJSON", e));
   }, []);
 

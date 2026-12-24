@@ -61,8 +61,7 @@ export default function AnalysisLayout() {
             transition={{ delay: 0.4, duration: 0.8 }}
             className="text-gray-400 text-base md:text-lg font-light max-w-xl mx-auto leading-relaxed"
           >
-            Intelligent insights for better water resource management — powered by AI,
-            data, and sustainability.
+            Find out how much of your water the rain on your roof could supply.
           </motion.p>
 
           {/* Scroll Down Indicator */}

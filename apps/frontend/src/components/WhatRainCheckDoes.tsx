@@ -7,25 +7,25 @@ const steps = [
   {
     icon: <Satellite className="w-8 h-8 text-cyan-400" />,
     title: "Collect & Analyze Data",
-    desc: "RainCheck gathers regional rainfall, soil, and satellite data to build precise hydrological insights.",
+    desc: "It looks up ten years of daily rain for your exact place.",
     glow: "from-cyan-400/10 to-transparent",
   },
   {
     icon: <Droplets className="w-8 h-8 text-amber-400" />,
     title: "Model Catchment Potential",
-    desc: "It simulates rainfall patterns, urban runoff, and roof-water capture efficiency for your location.",
+    desc: "It works out how much your roof can collect, using its area and material.",
     glow: "from-amber-400/10 to-transparent",
   },
   {
     icon: <Gauge className="w-8 h-8 text-emerald-400" />,
     title: "Evaluate Feasibility",
-    desc: "Analyzes recharge capacity, cost efficiency, and storage potential for sustainable adoption.",
+    desc: "It follows the tank day by day to see how much water is used, stored and lost.",
     glow: "from-emerald-400/10 to-transparent",
   },
   {
     icon: <BarChart3 className="w-8 h-8 text-blue-400" />,
     title: "Deliver Smart Insights",
-    desc: "Generates rich visuals — demand coverage, ROI, and environmental impact tailored to your home.",
+    desc: "It shows the need covered, the savings and a score, with a report you can print.",
     glow: "from-blue-400/10 to-transparent",
   },
 ];
@@ -118,9 +118,7 @@ export default function WhatRainCheckDoes() {
         transition={{ duration: 1 }}
         className="mt-16 text-center text-sm text-gray-500"
       >
-        Each stage powered by{" "}
-        <span className="text-amber-400">geospatial intelligence</span> and{" "}
-        <span className="text-cyan-400">AI-driven rainfall modeling</span>.
+        Rainfall comes from the <span className="text-amber-400">Open-Meteo weather archive</span>.
       </motion.div>
     </section>
   );

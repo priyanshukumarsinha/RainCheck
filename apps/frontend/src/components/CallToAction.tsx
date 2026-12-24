@@ -45,7 +45,7 @@ export default function CallToAction() {
         Ready to Implement Rainwater Harvesting?
       </h2>
       <p className="text-gray-400 mt-4 text-sm max-w-lg text-center">
-        Explore your personalized roadmap with cost, vendors, and subsidy insights.
+        Get a plan with a tank size, a cost split and the steps to follow.
       </p>
       <Link href="/analysis">
         <motion.button
