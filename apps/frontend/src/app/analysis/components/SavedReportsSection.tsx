@@ -1,28 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { AlertCircle, Bookmark, FileText, Trash2 } from "lucide-react";
 import { openPage } from "src/lib/printPage";
 import { deleteReport, listReports, saveReport, SavedReport } from "src/lib/savedReports";
+import { useMounted } from "src/lib/useMounted";
 import { useFeasibility } from "../context/FeasibilityContext";
 import { buildReportHtml } from "../services/reportHtml";
 
 /** Keeps finished reports in this browser and shows them side by side */
 export default function SavedReportsSection() {
   const { report, loading } = useFeasibility();
-  const [saved, setSaved] = useState<SavedReport[]>([]);
+  // read after the first render, because the server has no browser storage
+  const mounted = useMounted();
+  const stored = useMemo(() => (mounted ? readStored() : []), [mounted]);
+  const [changed, setSaved] = useState<SavedReport[] | null>(null);
+  const saved = changed ?? stored;
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const isSaved = saved.some((one) => one.id === report?.reportId);
-
-  // read after the first render, because the server has no browser storage
-  useEffect(() => {
-    try {
-      setSaved(listReports(localStorage));
-    } catch {
-      // storage is blocked, so there is nothing to show
-    }
-  }, []);
 
   const change = (action: () => void) => {
     setError("");
@@ -121,6 +117,15 @@ export default function SavedReportsSection() {
       )}
     </section>
   );
+}
+
+function readStored() {
+  try {
+    return listReports(localStorage);
+  } catch {
+    // storage is blocked, so there is nothing to show
+    return [];
+  }
 }
 
 function Row({ label, value, after }: { label: string; value: unknown; after: string }) {

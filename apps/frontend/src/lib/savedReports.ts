@@ -1,10 +1,12 @@
+import type { FeasibilityReport } from "../app/analysis/lib/report.ts";
+
 /** Finished analyses that a person chose to keep. They stay in this browser and are not sent anywhere. */
 export interface SavedReport {
   id: string;
   name: string;
   savedAt: number;
   // the finished report from the analysis page
-  report: any;
+  report: FeasibilityReport;
 }
 
 type Store = Pick<Storage, "getItem" | "setItem">;
@@ -23,7 +25,7 @@ export function listReports(store: Store): SavedReport[] {
 }
 
 /** Keeps a report under a name. Saving the same report again replaces the earlier copy. */
-export function saveReport(store: Store, report: any, name: string, now = Date.now()): SavedReport[] {
+export function saveReport(store: Store, report: FeasibilityReport, name: string, now = Date.now()): SavedReport[] {
   const others = listReports(store).filter((one) => one.id !== report.reportId);
   if (others.length >= MAX_SAVED) {
     throw new Error(`You can keep ${MAX_SAVED} reports. Delete one first.`);

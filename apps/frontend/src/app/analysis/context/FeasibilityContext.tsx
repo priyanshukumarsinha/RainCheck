@@ -1,50 +1,16 @@
 "use client";
 
-import { createContext, useContext, useState, useMemo, useEffect } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
 import { generateFeasibilityReport } from "../lib/feasibility";
 import { getInsights } from "../lib/insights";
+import type { FeasibilityInput, FeasibilityReport } from "../lib/report";
 import {
   getAnalysisState,
   saveAnalysisState,
   createAnalysisSession,
   updateAnalysisReport,
-  AnalysisState,
 } from "src/lib/analysisStateManager";
-import { governmentDataService } from "src/services/GovernmentDataService";
-
-/* ---------------------------------------------
-   🎯 INPUT SCHEMA
---------------------------------------------- */
-interface FeasibilityInput {
-  roofArea_m2: number;
-  annualRainfall_mm: number;
-  tankSize_L: number;
-  householdSize: number;
-  avgDailyUse_L: number;
-  roofType: string;
-  installationCost_INR: number;
-  waterCost_INR_L: number;
-  city: string;
-}
-
-/* ---------------------------------------------
-   📊 REPORT SCHEMA (Partial)
---------------------------------------------- */
-interface FeasibilityReport {
-  reportId: string;
-  userDetails: Record<string, any>;
-  locationData: Record<string, any>;
-  catchmentAnalysis: Record<string, any>;
-  hydrology: Record<string, any>;
-  waterDemand: Record<string, any>;
-  financials: Record<string, any>;
-  environmentalImpact: Record<string, any>;
-  reliability: Record<string, any>;
-  charts: Record<string, any>;
-  climateTrend: Record<string, any>;
-  aiGeneratedInsights: Record<string, any>;
-  summary: Record<string, any>;
-}
+import { governmentDataService, type GovernmentData } from "src/services/GovernmentDataService";
 
 /* ---------------------------------------------
    🧮 Default Input
@@ -64,7 +30,23 @@ const defaultInput: FeasibilityInput = {
 /* ---------------------------------------------
    🧠 Context Setup
 --------------------------------------------- */
-const FeasibilityContext = createContext<any>(null);
+interface FeasibilityValue {
+  input: FeasibilityInput;
+  setInput: (change: FeasibilityInput | ((previous: FeasibilityInput) => FeasibilityInput)) => void;
+  report: FeasibilityReport | null;
+  recommendations: string[];
+  loading: boolean;
+  /** True when the report was made */
+  generateReport: () => Promise<boolean>;
+  sessionId: string;
+  userLocation: { city: string; state: string } | null;
+  governmentData: GovernmentData | null;
+  locationLoading: boolean;
+  /** True when the place was found */
+  detectLocation: () => Promise<boolean>;
+}
+
+const FeasibilityContext = createContext<FeasibilityValue | null>(null);
 
 export function FeasibilityProvider({ children }: { children: React.ReactNode }) {
   const [input, setInput] = useState<FeasibilityInput>(defaultInput);
@@ -73,7 +55,7 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
   const [loading, setLoading] = useState(false);
   const [sessionId, setSessionId] = useState<string>("");
   const [userLocation, setUserLocation] = useState<{ city: string; state: string } | null>(null);
-  const [governmentData, setGovernmentData] = useState<any>(null);
+  const [governmentData, setGovernmentData] = useState<GovernmentData | null>(null);
   const [locationLoading, setLocationLoading] = useState(false);
 
   // ✅ Initialize from localStorage on mount and detect location
@@ -81,7 +63,8 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
     const savedState = getAnalysisState();
     if (savedState) {
       setInput(savedState.input);
-      setReport(savedState.report as any);
+      // An analysis that was started but not finished has no report yet
+      if (savedState.report.summary) setReport(savedState.report as FeasibilityReport);
       setRecommendations(savedState.recommendations);
       setSessionId(savedState.id);
     }
@@ -141,7 +124,7 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
       const realRain = isRealRain
         ? {
             dailyRain_mm: rainfall.dailyRain_mm,
-            monthlyRain_mm: rainfall.monthlyData.map((m: { rainfall_mm: number }) => m.rainfall_mm),
+            monthlyRain_mm: rainfall.monthlyData.map((m) => m.rainfall_mm),
           }
         : {};
       const baseReport = generateFeasibilityReport({ ...input, ...realRain });
@@ -237,31 +220,10 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
 
       // Step 6: Save to localStorage
       updateAnalysisReport(mergedReport, mergedReport.aiGeneratedInsights.recommendations);
-
-      // Step 7: Store in window for planning access
-      if (typeof window !== "undefined") {
-        (window as any).__RAINCHECK_MOCK_ANALYSIS__ = {
-          roofArea: input.roofArea_m2,
-          annualRainfall: input.annualRainfall_mm,
-          annualHarvest: baseReport.summary.annualHarvest_kL * 1000,
-          tankSize: input.tankSize_L,
-          feasibility: mergedReport.summary.finalVerdict,
-          economicAnalysis: {
-            installationCost: input.installationCost_INR,
-            paybackPeriod: mergedReport.financials.paybackYears,
-            roi: mergedReport.financials.roi_percent,
-            netSavings10yr: mergedReport.financials.netSavings10yr,
-          },
-          environmentalImpact: {
-            co2SavedTons: mergedReport.environmentalImpact.co2Saved_tons_perYear,
-          },
-          climateTrend: {
-            climateResilience: "Good",
-          },
-        };
-      }
+      return true;
     } catch (err) {
       console.error("❌ Error generating report:", err);
+      return false;
     } finally {
       setLoading(false);
     }
@@ -286,23 +248,20 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
   /* ---------------------------------------------
      🧩 Context Value
   --------------------------------------------- */
-  const value = useMemo(
-    () => ({
-      input,
-      setInput: handleSetInput,
-      report,
-      recommendations,
-      loading,
-      generateReport,
-      sessionId,
-      // 🌍 Location & Government Data
-      userLocation,
-      governmentData,
-      locationLoading,
-      detectLocation: handleDetectLocation,
-    }),
-    [input, report, recommendations, loading, sessionId, userLocation, governmentData, locationLoading]
-  );
+  const value: FeasibilityValue = {
+    input,
+    setInput: handleSetInput,
+    report,
+    recommendations,
+    loading,
+    generateReport,
+    sessionId,
+    // 🌍 Location & Government Data
+    userLocation,
+    governmentData,
+    locationLoading,
+    detectLocation: handleDetectLocation,
+  };
 
   return (
     <FeasibilityContext.Provider value={value}>
@@ -315,5 +274,7 @@ export function FeasibilityProvider({ children }: { children: React.ReactNode })
    🔌 Hook Export
 --------------------------------------------- */
 export function useFeasibility() {
-  return useContext(FeasibilityContext);
+  const value = useContext(FeasibilityContext);
+  if (!value) throw new Error("useFeasibility must be used inside FeasibilityProvider");
+  return value;
 }

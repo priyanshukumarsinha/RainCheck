@@ -1,9 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
+import type { FeasibilityReport } from "../lib/report";
 
 interface SummaryReportProps {
-  data: any;
+  data: FeasibilityReport;
 }
 
 export default function SummaryReport({ data }: SummaryReportProps) {
@@ -21,7 +22,7 @@ export default function SummaryReport({ data }: SummaryReportProps) {
 );
   const tank = data?.summary?.tankSize_L ?? 0;
   const savings = data?.financials?.annualSavings_INR ?? 0;
-  const score = data?.summary?.score ?? data?.score ?? 0;
+  const score = data?.summary?.score ?? 0;
   const category =
     data?.summary?.finalVerdict ??
     (score >= 75 ? "Feasible" : score >= 50 ? "Marginal" : "Not Feasible");

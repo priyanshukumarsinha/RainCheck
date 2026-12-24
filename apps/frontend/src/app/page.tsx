@@ -11,7 +11,6 @@ import FinancialFeasibility from "src/components/FinancialFeasibility";
 import Footer from "src/components/Footer";
 import Hero from "src/components/Hero";
 import ImpactMetrics from "src/components/ImpactMetrics";
-import Container from "src/components/layout/Container";
 import ProblemStatement from "src/components/ProblemStatement";
 import ResultsAnalytics from "src/components/ResultsAnalytics";
 import TargetUsers from "src/components/TargetUsers";

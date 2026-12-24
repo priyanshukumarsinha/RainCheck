@@ -1,26 +1,19 @@
 "use client";
 
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useMounted } from "src/lib/useMounted";
 
 export default function Hero() {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
 
   // Motion values (safe even before mount)
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
-  // Defaults for parallax range — will update after mount
-  const [screenSize, setScreenSize] = useState({ width: 1000, height: 800 });
-
-  useEffect(() => {
-    setMounted(true);
-    if (typeof window !== "undefined") {
-      setScreenSize({ width: window.innerWidth, height: window.innerHeight });
-    }
-  }, []);
+  // Parallax range. The server has no window, so it uses a default
+  const screenSize = mounted ? { width: window.innerWidth, height: window.innerHeight } : { width: 1000, height: 800 };
 
   const rotateX = useSpring(
     useTransform(mouseY, [0, screenSize.height], [8, -8]),

@@ -11,7 +11,7 @@ export interface Plan {
   maintenance: string[];
 }
 
-type TankOption = { size: number; reliability: number };
+export type TankOption = { size: number; reliability: number };
 
 const TANK_TYPES = ["HDPE Modular", "FRP", "Underground Concrete"];
 const COST_SHARES = [
@@ -34,8 +34,7 @@ export function chooseTank(options: TankOption[], preferences: Preferences): Tan
 }
 
 /** Builds the plan from this home's own results. The same home and choices always give the same plan. */
-export function buildPlan(report: any, installationCost: number, preferences: Preferences): Plan {
-  const options: TankOption[] = report.charts.tankReliability;
+export function buildPlan(options: TankOption[], installationCost: number, preferences: Preferences): Plan {
   const tank = chooseTank(options, preferences);
   const biggest = options.reduce((a, b) => (b.size > a.size ? b : a));
   const type = preferences.budget === "high" ? "Underground Concrete" : "HDPE Modular";

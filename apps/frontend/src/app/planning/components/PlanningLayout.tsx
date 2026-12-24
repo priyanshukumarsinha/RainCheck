@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getAnalysisState } from "src/lib/analysisStateManager";
+import { useMounted } from "src/lib/useMounted";
 
 // Components
 import UserPreferenceForm from "./UserPreferenceForm";
@@ -36,20 +37,16 @@ if (typeof window !== "undefined") {
 }
 
 export default function PlanningLayout() {
-  const [analysis, setAnalysis] = useState<any | null>(null);
+  const mounted = useMounted();
+  const analysis = useMemo(() => (mounted ? getAnalysisState() : null), [mounted]);
   const [plan, setPlan] = useState<Plan | null>(null);
-  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    const saved = getAnalysisState();
-    // Results saved before the tank comparison existed cannot be planned from
-    if ((saved?.report as any)?.charts?.tankReliability) setAnalysis(saved);
-    setMounted(true);
-  }, []);
-
+  // Results saved before the tank comparison existed cannot be planned from
+  const tankOptions = analysis?.report.charts?.tankReliability;
   const city = analysis?.input.city ?? "";
-  const handleGeneratePlan = (preferences: Preferences) =>
-    setPlan(buildPlan(analysis.report, analysis.input.installationCost_INR, preferences));
+  const handleGeneratePlan = (preferences: Preferences) => {
+    if (analysis && tankOptions) setPlan(buildPlan(tankOptions, analysis.input.installationCost_INR, preferences));
+  };
 
   // Show hydration loading
   if (!mounted) {
@@ -62,7 +59,7 @@ export default function PlanningLayout() {
     );
   }
 
-  if (!analysis) {
+  if (!tankOptions) {
     return (
       <main className="max-w-xl mx-auto px-6 py-24 text-center space-y-6 text-gray-300">
         <h1 className="text-3xl font-semibold text-amber-300">Start with the analysis</h1>
@@ -133,7 +130,7 @@ export default function PlanningLayout() {
                   animate={{ opacity: 1, y: 0 }}
                   className="rounded-2xl p-6 backdrop-blur-md bg-[#0F1412]/60 border border-[#1f2a26] hover:border-emerald-500/30 transition-all"
                 >
-                  <TankRecommendationCard analysis={analysis} plan={plan} />
+                  <TankRecommendationCard plan={plan} />
                 </motion.div>
 
                 {/* Budget Estimator */}

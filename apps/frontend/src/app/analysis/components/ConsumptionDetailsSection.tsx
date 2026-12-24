@@ -3,35 +3,31 @@
 import { motion } from "framer-motion";
 import { runoffOf } from "../lib/feasibility";
 import { useFeasibility } from "../context/FeasibilityContext";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Droplets, Gauge, Home, Cloud, Coins } from "lucide-react";
 
 export default function ConsumptionDetailsSection() {
   const { input, setInput, generateReport, loading, report } = useFeasibility();
-  const [autoFillFlash, setAutoFillFlash] = useState(false);
-  const [scrollPending, setScrollPending] = useState(false);
+  const [autoFillFlash, setAutoFillFlash] = useState(true);
   const [generated, setGenerated] = useState(false);
+  const scrollPending = useRef(false);
 
   /* ✨ Highlight prefilled values */
   useEffect(() => {
-    setAutoFillFlash(true);
     const timer = setTimeout(() => setAutoFillFlash(false), 1000);
     return () => clearTimeout(timer);
   }, []);
 
   /* 📜 Scroll to "insights" after report generation */
   useEffect(() => {
-    if (report && scrollPending) {
-      const el = document.getElementById("insights");
-      if (el) {
-        const y = el.getBoundingClientRect().top + window.scrollY - 80;
-        window.scrollTo({ top: y, behavior: "smooth" });
-      }
-      setScrollPending(false);
-      setGenerated(true);
-      setTimeout(() => setGenerated(false), 4000);
+    if (!report || !scrollPending.current) return;
+    scrollPending.current = false;
+    const el = document.getElementById("insights");
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top: y, behavior: "smooth" });
     }
-  }, [report, scrollPending]);
+  }, [report]);
 
   /* Derived values */
   const totalDailyUse = input.householdSize * input.avgDailyUse_L;
@@ -41,8 +37,13 @@ export default function ConsumptionDetailsSection() {
   /* 🧠 Generate full feasibility report */
   const handleGenerate = async () => {
     if (loading) return;
-    setScrollPending(true);
-    await generateReport();
+    scrollPending.current = true;
+    if (await generateReport()) {
+      setGenerated(true);
+      setTimeout(() => setGenerated(false), 4000);
+    } else {
+      scrollPending.current = false;
+    }
   };
 
   /* ✅ Safe number parsing */
@@ -74,7 +75,7 @@ export default function ConsumptionDetailsSection() {
           type="number"
           value={input.householdSize}
           onChange={(v: string) =>
-            setInput((p: any) => ({ ...p, householdSize: parseValue(v) }))
+            setInput((p) => ({ ...p, householdSize: parseValue(v) }))
           }
           autoFlash={autoFillFlash}
           icon={<Home className="w-4 h-4 text-amber-400" />}
@@ -85,7 +86,7 @@ export default function ConsumptionDetailsSection() {
           type="number"
           value={input.avgDailyUse_L}
           onChange={(v: string) =>
-            setInput((p: any) => ({ ...p, avgDailyUse_L: parseValue(v) }))
+            setInput((p) => ({ ...p, avgDailyUse_L: parseValue(v) }))
           }
           autoFlash={autoFillFlash}
           icon={<Gauge className="w-4 h-4 text-emerald-400" />}
@@ -96,7 +97,7 @@ export default function ConsumptionDetailsSection() {
           type="number"
           value={input.roofArea_m2}
           onChange={(v: string) =>
-            setInput((p: any) => ({ ...p, roofArea_m2: parseValue(v) }))
+            setInput((p) => ({ ...p, roofArea_m2: parseValue(v) }))
           }
           autoFlash={autoFillFlash}
           icon={<Droplets className="w-4 h-4 text-blue-400" />}
@@ -107,7 +108,7 @@ export default function ConsumptionDetailsSection() {
           type="number"
           value={input.annualRainfall_mm}
           onChange={(v: string) =>
-            setInput((p: any) => ({ ...p, annualRainfall_mm: parseValue(v) }))
+            setInput((p) => ({ ...p, annualRainfall_mm: parseValue(v) }))
           }
           autoFlash={autoFillFlash}
           icon={<Cloud className="w-4 h-4 text-cyan-400" />}
@@ -118,7 +119,7 @@ export default function ConsumptionDetailsSection() {
           type="number"
           value={input.tankSize_L}
           onChange={(v: string) =>
-            setInput((p: any) => ({ ...p, tankSize_L: parseValue(v) }))
+            setInput((p) => ({ ...p, tankSize_L: parseValue(v) }))
           }
           autoFlash={autoFillFlash}
           icon={<Gauge className="w-4 h-4 text-amber-400" />}
@@ -129,7 +130,7 @@ export default function ConsumptionDetailsSection() {
           type="number"
           value={input.installationCost_INR}
           onChange={(v: string) =>
-            setInput((p: any) => ({
+            setInput((p) => ({
               ...p,
               installationCost_INR: parseValue(v),
             }))
@@ -142,7 +143,7 @@ export default function ConsumptionDetailsSection() {
           label="City / Location"
           type="text"
           value={input.city || ""}
-          onChange={(v: string) => setInput((p: any) => ({ ...p, city: v }))}
+          onChange={(v: string) => setInput((p) => ({ ...p, city: v }))}
           autoFlash={autoFillFlash}
           icon={<Cloud className="w-4 h-4 text-gray-400" />}
         />
@@ -152,7 +153,7 @@ export default function ConsumptionDetailsSection() {
           <select
             value={input.roofType}
             onChange={(e) =>
-              setInput((p: any) => ({ ...p, roofType: e.target.value }))
+              setInput((p) => ({ ...p, roofType: e.target.value }))
             }
             className="mt-2 w-full bg-transparent border-b-2 px-1 py-2 text-lg text-gray-100 border-amber-400/20 focus:border-amber-400"
           >
@@ -211,8 +212,18 @@ export default function ConsumptionDetailsSection() {
   );
 }
 
+interface InputFieldProps {
+  label: string;
+  type: string;
+  value: string | number;
+  onChange: (value: string) => void;
+  step?: string;
+  autoFlash?: boolean;
+  icon?: React.ReactNode;
+}
+
 /* --- Generic Input Field --- */
-function InputField({ label, type, value, onChange, step, autoFlash, icon }: any) {
+function InputField({ label, type, value, onChange, step, autoFlash, icon }: InputFieldProps) {
   return (
     <div>
       <label className="block text-xs uppercase text-gray-400">{label}</label>

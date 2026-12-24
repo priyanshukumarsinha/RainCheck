@@ -2,14 +2,12 @@
 
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { FileDown } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useMounted } from "src/lib/useMounted";
 
 export default function DownloadableReports() {
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  const mounted = useMounted();
 
   const rotateX = useSpring(useTransform(mouseY, [0, 800], [8, -8]), {
     stiffness: 60,

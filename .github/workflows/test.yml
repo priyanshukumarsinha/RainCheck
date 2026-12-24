@@ -16,6 +16,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+        working-directory: apps/frontend
       - run: pnpm test
         working-directory: apps/frontend
       - run: pnpm build

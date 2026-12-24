@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { Droplets, Info } from "lucide-react";
+import type { Plan } from "../services/buildPlan";
 
 interface TankStats {
   durability: string;
@@ -11,12 +12,10 @@ interface TankStats {
 }
 
 export default function TankRecommendationCard({
-  analysis,
   plan,
   onSelect,
 }: {
-  analysis: any;
-  plan: any;
+  plan: Plan;
   onSelect?: (tankType: string) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -49,18 +48,6 @@ export default function TankRecommendationCard({
     setSelected(type);
     if (onSelect) onSelect(type);
   };
-
-  if (!analysis) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="p-6 rounded-2xl border border-white/10 bg-[#0F1412]/60 backdrop-blur-md text-gray-400 text-center"
-      >
-        <p>No analysis data available. Run analysis first.</p>
-      </motion.div>
-    );
-  }
 
   return (
     <motion.div

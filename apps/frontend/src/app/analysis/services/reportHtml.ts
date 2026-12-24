@@ -1,9 +1,10 @@
 import { amount, card, longDate, page, rupees, safeText, section } from "../../../lib/printPage.ts";
+import type { StoredReport } from "../lib/report.ts";
 
 /** Builds the whole report as one HTML page from a finished analysis. No server is needed. */
-export function buildReportHtml(report: any, now = new Date()): string {
-  const { summary = {}, financials = {}, environmentalImpact = {}, hydrology = {}, climateTrend = {} } = report ?? {};
-  const insights = report?.aiGeneratedInsights ?? {};
+export function buildReportHtml(report: StoredReport | null, now = new Date()): string {
+  const { summary = {}, financials = {}, environmentalImpact = {}, hydrology = {}, climateTrend = {} }: StoredReport = report ?? {};
+  const insights: NonNullable<StoredReport["aiGeneratedInsights"]> = report?.aiGeneratedInsights ?? {};
   const driest = climateTrend.driestYear_percent;
 
   const place = summary.city || "your home";

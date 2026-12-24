@@ -6,29 +6,13 @@
  * Persists to localStorage for cross-page navigation
  */
 
+import type { FeasibilityInput, StoredReport } from "src/app/analysis/lib/report";
+
 export interface AnalysisState {
   id: string;
   timestamp: number;
-  input: {
-    roofArea_m2: number;
-    annualRainfall_mm: number;
-    tankSize_L: number;
-    householdSize: number;
-    avgDailyUse_L: number;
-    roofType: string;
-    installationCost_INR: number;
-    waterCost_INR_L: number;
-    city: string;
-  };
-  report: {
-    summary?: any;
-    financials?: any;
-    environmentalImpact?: any;
-    aiGeneratedInsights?: any;
-    reliability?: any;
-    charts?: any;
-    [key: string]: any;
-  };
+  input: FeasibilityInput;
+  report: StoredReport;
   recommendations: string[];
 }
 
@@ -87,7 +71,7 @@ export function saveAnalysisState(state: AnalysisState): void {
 /**
  * Update analysis report data
  */
-export function updateAnalysisReport(report: any, recommendations: string[]): void {
+export function updateAnalysisReport(report: StoredReport, recommendations: string[]): void {
   const state = getAnalysisState();
   if (state) {
     state.report = report;

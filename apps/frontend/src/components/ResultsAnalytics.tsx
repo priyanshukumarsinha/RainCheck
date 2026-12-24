@@ -140,7 +140,7 @@ export default function ResultsAnalytics() {
 }
 
 /* 🎨 Reusable Card Component */
-function Card({ children, title, accent, hoverBorder }: any) {
+function Card({ children, title, accent, hoverBorder }: { children: React.ReactNode; title: string; accent: string; hoverBorder: string }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
