@@ -35,22 +35,6 @@ export default function LocationAndMapSection() {
       // Use context's detectLocation which handles geo + government data
       await detectLocation();
       setPermissionGranted(true);
-
-      // Update rainfall data from government service
-      if (governmentData?.location?.city) {
-        const govRainfall = governmentData.rainfall?.[governmentData.location.city];
-        if (govRainfall) {
-          setRainfallData({
-            city: governmentData.location.city,
-            state: governmentData.location.state,
-            annualRainfall: govRainfall.annual || govRainfall,
-            monthlyData: govRainfall.monthly || [],
-            source: "India Meteorological Department (IMD)",
-            dataSource: "government",
-          });
-          setDataSource("government");
-        }
-      }
     } catch (err) {
       console.error("Location detection failed:", err);
       setError("Failed to detect location. Showing mock data.");
@@ -72,20 +56,22 @@ export default function LocationAndMapSection() {
 
   /** 🔄 Update UI when government data loads */
   useEffect(() => {
-    if (userLocation?.city && governmentData) {
-      const govRainfall = governmentData.rainfall?.[userLocation.city];
-      if (govRainfall) {
-        setRainfallData({
-          city: userLocation.city,
-          state: userLocation.state,
-          annualRainfall: govRainfall.annual || govRainfall,
-          monthlyData: govRainfall.monthly || [],
-          source: "India Meteorological Department (IMD)",
-          dataSource: "government",
-        });
-        setDataSource("government");
-      }
+    if (!userLocation?.city || !governmentData) return;
+
+    const rainfall = governmentData.rainfall;
+    if (!rainfall) {
+      setError("Rainfall for this place could not be found. Please enter it yourself below.");
+      return;
     }
+    setRainfallData({
+      city: userLocation.city,
+      state: userLocation.state,
+      annualRainfall: rainfall.annualRainfall_mm,
+      monthlyData: rainfall.monthlyData,
+      source: rainfall.source,
+      dataSource: "government",
+    });
+    setDataSource("government");
   }, [userLocation, governmentData]);
 
   return (
@@ -96,8 +82,7 @@ export default function LocationAndMapSection() {
           1. Identify Your Location
         </h2>
         <p className="text-gray-400 max-w-2xl mx-auto text-sm">
-          Detect your location to get real rainfall data from the India Meteorological Department
-          (IMD). RainCheck will automatically fetch government data based on your city.
+          Detect your location to get real rainfall data from the Open-Meteo weather archive. RainCheck will automatically look up rainfall based on your city.
         </p>
       </div>
 
